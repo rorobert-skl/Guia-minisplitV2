@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guía Diagnóstico Minisplit v2.0</title>
+  <title>Guía Diagnóstico Minisplit v3.0</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f172a">
   <link rel="stylesheet" href="./styles.css">
@@ -11,26 +11,33 @@
 <body>
 
   <header class="app-header">
-    <h1>❄️ Guía Minisplit <span>v2.0</span></h1>
-    <p>Herramientas y videoguías para el taller</p>
+    <div class="header-top">
+      <div>
+        <h1>❄️ Guía Minisplit <span>v3.0</span></h1>
+        <p>Videoguías, checklist y diagnóstico en campo</p>
+      </div>
+      <button class="btn-share" onclick="compartirApp()" title="Compartir por WhatsApp">
+        📲 Compartir
+      </button>
+    </div>
   </header>
 
-  <!-- NAVEGACIÓN POR PESTAÑAS -->
   <nav class="tabs-nav">
     <button class="tab-btn active" onclick="cambiarPestana('videos', this)">🎥 Videos</button>
-    <button class="tab-btn" onclick="cambiarPestana('calculadoras', this)">🧮 Calculadoras</button>
-    <button class="tab-btn" onclick="cambiarPestana('codigos', this)">⚠️ Fallas</button>
+    <button class="tab-btn" onclick="cambiarPestana('checklist', this)">✅ Checklist</button>
+    <button class="tab-btn" onclick="cambiarPestana('fallas', this)">⚠️ Fallas</button>
+    <button class="tab-btn" onclick="cambiarPestana('calculadoras', this)">🧮 Cálculos</button>
   </nav>
 
   <main class="container">
 
-    <!-- PESTAÑA 1 (PRINCIPAL): VIDEOS DE YOUTUBE -->
+    <!-- PESTAÑA 1: VIDEOS DE YOUTUBE -->
     <section id="tab-videos" class="tab-content active">
       <div class="card">
         <h2>Videoteca Técnica</h2>
-        <p class="subtitle">Selecciona una categoría o busca un tema específico.</p>
+        <p class="subtitle">Toca un video para reproducirlo aquí mismo sin salir de la app.</p>
         
-        <input type="text" id="buscador-videos" class="input-box" placeholder="🔍 Buscar video (ej. vacío, capacitor, sensor, E1)..." oninput="filtrarVideos()">
+        <input type="text" id="buscador-videos" class="input-box" placeholder="🔍 Buscar video (ej. vacío, gas, sensor, E1)..." oninput="filtrarVideos()">
         
         <div class="filter-chips" id="filtros-videos">
           <button class="chip active" onclick="seleccionarCatVideo('Todos', this)">Todos</button>
@@ -41,16 +48,126 @@
       </div>
 
       <div id="aviso-offline" class="alert-warning" style="display: none;">
-        📡 Sin conexión a internet. Los videos requieren datos, pero las Calculadoras y Códigos siguen funcionando.
+        📡 Sin conexión a internet. Los videos requieren datos, pero el Checklist, Fallas y Cálculos funcionan offline.
       </div>
 
       <div id="lista-videos" class="videos-grid"></div>
     </section>
 
-    <!-- PESTAÑA 2: CALCULADORAS -->
+    <!-- PESTAÑA 2: CHECKLIST INTERACTIVO -->
+    <section id="tab-checklist" class="tab-content">
+      <div class="card">
+        <div class="checklist-header">
+          <div>
+            <h2>✅ Checklist de Servicio</h2>
+            <p class="subtitle">Tu progreso se guarda automáticamente en el celular.</p>
+          </div>
+          <button class="btn-reset" onclick="reiniciarChecklist()">🔄 Reiniciar</button>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-btn active" onclick="cambiarSubChecklist('instalacion', this)">🛠️ Instalación</button>
+          <button class="sub-btn" onclick="cambiarSubChecklist('mantenimiento', this)">🧼 Mantenimiento</button>
+        </div>
+
+        <div class="progress-bar-bg">
+          <div id="checklist-progreso" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <p id="checklist-contador" class="progress-text">0 de 0 completados</p>
+
+        <div id="contenedor-checklist" class="checklist-items"></div>
+      </div>
+    </section>
+    <!-- PESTAÑA 3: CÓDIGOS DE FALLA Y DIAGNÓSTICO INVERTER -->
+    <section id="tab-fallas" class="tab-content">
+      <div class="card">
+        <h2>⚠️ Diagnóstico de Fallas</h2>
+        <div class="sub-tabs">
+          <button class="sub-btn active" onclick="cambiarSubFallas('codigos', this)">📋 Códigos de Error</button>
+          <button class="sub-btn" onclick="cambiarSubFallas('inverter', this)">🔌 Tarjetas Inverter</button>
+        </div>
+
+        <!-- SUB-VISTA A: CÓDIGOS -->
+        <div id="sub-codigos">
+          <input type="text" id="buscador-codigos" class="input-box" placeholder="🔍 Buscar código (ej. E1, P0, F1) o síntoma..." oninput="filtrarCodigos()">
+          <div class="filter-chips" id="filtros-codigos">
+            <button class="chip active" onclick="seleccionarEtapaCodigo('Todas', this)">Todas</button>
+            <button class="chip" onclick="seleccionarEtapaCodigo('Comunicación', this)">Comunicación</button>
+            <button class="chip" onclick="seleccionarEtapaCodigo('Sensado', this)">Sensado</button>
+            <button class="chip" onclick="seleccionarEtapaCodigo('Potencia', this)">Potencia</button>
+            <button class="chip" onclick="seleccionarEtapaCodigo('Alimentación', this)">Alimentación</button>
+            <button class="chip" onclick="seleccionarEtapaCodigo('Frigorífico', this)">Frigorífico</button>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA B: INVERTER -->
+        <div id="sub-inverter" style="display: none;">
+          <p class="subtitle">Guía paso a paso para mediciones en banco o equipo.</p>
+          <div class="filter-chips" id="filtros-inverter">
+            <button class="chip active" onclick="seleccionarEtapaInverter('Todas', this)">Todas</button>
+            <button class="chip" onclick="seleccionarEtapaInverter('En Frío', this)">En Frío (Sin luz)</button>
+            <button class="chip" onclick="seleccionarEtapaInverter('Fuentes DC', this)">Fuentes DC</button>
+            <button class="chip" onclick="seleccionarEtapaInverter('Señales', this)">Señales</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="lista-codigos" class="codigos-list"></div>
+      <div id="lista-inverter" class="codigos-list" style="display: none;"></div>
+    </section>
+
+    <!-- PESTAÑA 4: CALCULADORAS -->
     <section id="tab-calculadoras" class="tab-content">
       
-      <!-- Calculadora 1: Sensores NTC -->
+      <!-- CALCULADORA 1: CONVERSOR PSI A TEMPERATURA -->
+      <div class="card">
+        <h2>🧭 Conversor PSI a Temperatura de Saturación</h2>
+        
+        <label for="pt-gas">1. Tipo de refrigerante:</label>
+        <select id="pt-gas" class="input-box" onchange="calcularPT()">
+          <option value="R410A" selected>R-410A (Inverter / Alta eficiencia)</option>
+          <option value="R32">R-32 (Nueva generación)</option>
+          <option value="R22">R-22 (Equipos convencionales antiguos)</option>
+        </select>
+
+        <label for="pt-psi">2. Presión leída en manómetro (PSI):</label>
+        <input type="number" id="pt-psi" class="input-box" value="118" step="1" oninput="calcularPT()">
+
+        <div id="resultado-pt" class="result-box"></div>
+        <button class="btn-secondary" onclick="pasarTemperaturaASH()">
+          ⬇️ Usar esta temperatura en Sobrecalentamiento
+        </button>
+      </div>
+      <!-- CALCULADORA 2: SOBRECALENTAMIENTO Y SUBENFRIAMIENTO -->
+      <div class="card" id="card-frigo">
+        <h2>❄️ Sobrecalentamiento y Subenfriamiento</h2>
+
+        <label for="frigo-tipo">1. Tipo de medición en el equipo:</label>
+        <select id="frigo-tipo" class="input-box" onchange="calcularFrigo()">
+          <option value="SH">Sobrecalentamiento (Línea de Succión / Tubo grueso)</option>
+          <option value="SC">Subenfriamiento (Línea de Líquido / Tubo delgado)</option>
+        </select>
+
+        <label for="frigo-sat">2. Temperatura de saturación en manómetro (°C):</label>
+        <input type="number" id="frigo-sat" class="input-box" value="4.5" step="0.5" oninput="calcularFrigo()">
+
+        <label for="frigo-tub">3. Temperatura real medida en tubería (°C):</label>
+        <input type="number" id="frigo-tub" class="input-box" value="11.5" step="0.5" oninput="calcularFrigo()">
+
+        <div id="resultado-frigo" class="result-box"></div>
+
+        <details class="guide-details">
+          <summary>📖 Guía rápida de diagnóstico en campo</summary>
+          <ul>
+            <li><strong>Sobrecalentamiento (SH = T. Succión − T. Sat. Baja):</strong> Ideal entre <strong>5 °C y 8 °C</strong>.</li>
+            <li><strong>SH Alto (&gt; 10 °C):</strong> Falta de gas o capilar/válvula obstruida.</li>
+            <li><strong>SH Bajo (&lt; 3 °C):</strong> Exceso de gas o falta de flujo de aire (filtros/turbina sucios).</li>
+            <li><strong>Subenfriamiento (SC = T. Sat. Alta − T. Líquido):</strong> Ideal entre <strong>4 °C y 7 °C</strong>.</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- CALCULADORA 3: SENSORES NTC -->
       <div class="card">
         <h2>🌡️ Sensores NTC (Ambiente, Pozo y Descarga)</h2>
         
@@ -67,48 +184,9 @@
         <input type="number" id="ntc-temp" class="input-box" value="25" step="0.5" oninput="calcularNTC()">
 
         <div id="resultado-ntc" class="result-box"></div>
-
-        <details class="guide-details">
-          <summary>📖 Guía rápida de uso en taller</summary>
-          <ul>
-            <li><strong>Desconecta el sensor:</strong> Nunca midas resistencia con el sensor conectado a la tarjeta.</li>
-            <li><strong>Mide la temperatura real:</strong> Usa un termómetro digital junto al bulbo del sensor.</li>
-            <li><strong>Diagnóstico:</strong> Si sale del rango (±5%), marca infinito (OL) o 0 Ω, reemplázalo.</li>
-            <li><strong>Nota térmica:</strong> A mayor temperatura, menor resistencia (coeficiente negativo).</li>
-          </ul>
-        </details>
       </div>
 
-      <!-- Calculadora 2: Sobrecalentamiento y Subenfriamiento -->
-      <div class="card">
-        <h2>❄️ Sobrecalentamiento y Subenfriamiento</h2>
-
-        <label for="frigo-tipo">1. Tipo de medición en el equipo:</label>
-        <select id="frigo-tipo" class="input-box" onchange="calcularFrigo()">
-          <option value="SH">Sobrecalentamiento (Línea de Succión / Tubo grueso)</option>
-          <option value="SC">Subenfriamiento (Línea de Líquido / Tubo delgado)</option>
-        </select>
-
-        <label for="frigo-sat">2. Temperatura de saturación en manómetro (°C):</label>
-        <input type="number" id="frigo-sat" class="input-box" value="5" step="0.5" oninput="calcularFrigo()">
-
-        <label for="frigo-tub">3. Temperatura real medida en tubería (°C):</label>
-        <input type="number" id="frigo-tub" class="input-box" value="12" step="0.5" oninput="calcularFrigo()">
-
-        <div id="resultado-frigo" class="result-box"></div>
-
-        <details class="guide-details">
-          <summary>📖 Guía rápida de diagnóstico en campo</summary>
-          <ul>
-            <li><strong>Sobrecalentamiento (SH = T. Succión − T. Sat. Baja):</strong> Ideal entre <strong>5 °C y 8 °C</strong>.</li>
-            <li><strong>SH Alto (&gt; 10 °C):</strong> Falta de gas o capilar/válvula obstruida.</li>
-            <li><strong>SH Bajo (&lt; 3 °C):</strong> Exceso de gas o falta de flujo de aire (filtros/turbina sucios).</li>
-            <li><strong>Subenfriamiento (SC = T. Sat. Alta − T. Líquido):</strong> Ideal entre <strong>4 °C y 7 °C</strong>.</li>
-          </ul>
-        </details>
-      </div>
-
-      <!-- Calculadora 3: Consumo Eléctrico Rápido -->
+      <!-- CALCULADORA 4: VERIFICADOR DE AMPERAJE -->
       <div class="card">
         <h2>⚡ Verificador de Amperaje (BTU a Amperes)</h2>
         
@@ -133,32 +211,35 @@
 
     </section>
 
-    <!-- PESTAÑA 3: CÓDIGOS DE FALLA -->
-    <section id="tab-codigos" class="tab-content">
-      <div class="card">
-        <h2>⚠️ Códigos de Falla</h2>
-        <p class="subtitle">Busca un código (ej. E1, P4, F1) o filtra por etapa.</p>
-
-        <input type="text" id="buscador-codigos" class="input-box" placeholder="🔍 Buscar código o síntoma..." oninput="filtrarCodigos()">
-
-        <div class="filter-chips" id="filtros-codigos">
-          <button class="chip active" onclick="seleccionarEtapaCodigo('Todas', this)">Todas</button>
-          <button class="chip" onclick="seleccionarEtapaCodigo('Comunicación', this)">Comunicación</button>
-          <button class="chip" onclick="seleccionarEtapaCodigo('Sensado', this)">Sensado</button>
-          <button class="chip" onclick="seleccionarEtapaCodigo('Potencia', this)">Potencia</button>
-          <button class="chip" onclick="seleccionarEtapaCodigo('Alimentación', this)">Alimentación</button>
-          <button class="chip" onclick="seleccionarEtapaCodigo('Frigorífico', this)">Frigorífico</button>
-        </div>
-      </div>
-
-      <div id="lista-codigos" class="codigos-list"></div>
-    </section>
-
   </main>
 
-  <!-- CARGA DE ARCHIVOS ORDENADA -->
+  <!-- MODAL REPRODUCTOR DE VIDEO INTEGRADO -->
+  <div id="modal-video" class="modal-overlay" style="display: none;" onclick="cerrarModalVideo(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-video-titulo">Reproduciendo video</h3>
+        <button class="btn-close-modal" onclick="cerrarModalVideo(null, true)">✕</button>
+      </div>
+      <div class="iframe-container">
+        <iframe id="iframe-youtube" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="modal-footer">
+        <a id="modal-link-externo" href="#" target="_blank" rel="noopener noreferrer" class="btn-youtube-outline">
+          Si no carga aquí, abrir directo en YouTube ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANNER DE ACTUALIZACIÓN AUTOMÁTICA -->
+  <div id="banner-update" class="update-banner" style="display: none;" onclick="aplicarActualizacion()">
+    🚀 Nueva versión disponible. <strong>Toca aquí para actualizar</strong>
+  </div>
+
+  <!-- CARGA DE SCRIPTS EN ORDEN -->
   <script src="./datos_videos.js"></script>
   <script src="./datos_codigos.js"></script>
+  <script src="./datos_inverter.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
