@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía Diagnóstico Minisplit v2.0</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>❄️ Guía Minisplit <span>v2.0</span></h1>
+    <p>Herramientas y videoguías para el taller</p>
+  </header>
+
+  <!-- NAVEGACIÓN POR PESTAÑAS -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" onclick="cambiarPestana('videos', this)">🎥 Videos</button>
+    <button class="tab-btn" onclick="cambiarPestana('calculadoras', this)">🧮 Calculadoras</button>
+    <button class="tab-btn" onclick="cambiarPestana('codigos', this)">⚠️ Fallas</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- PESTAÑA 1 (PRINCIPAL): VIDEOS DE YOUTUBE -->
+    <section id="tab-videos" class="tab-content active">
+      <div class="card">
+        <h2>Videoteca Técnica</h2>
+        <p class="subtitle">Selecciona una categoría o busca un tema específico.</p>
+        
+        <input type="text" id="buscador-videos" class="input-box" placeholder="🔍 Buscar video (ej. vacío, capacitor, sensor, E1)..." oninput="filtrarVideos()">
+        
+        <div class="filter-chips" id="filtros-videos">
+          <button class="chip active" onclick="seleccionarCatVideo('Todos', this)">Todos</button>
+          <button class="chip" onclick="seleccionarCatVideo('Instalación', this)">Instalación</button>
+          <button class="chip" onclick="seleccionarCatVideo('Mantenimiento', this)">Mantenimiento</button>
+          <button class="chip" onclick="seleccionarCatVideo('Diagnóstico', this)">Diagnóstico</button>
+        </div>
+      </div>
+
+      <div id="aviso-offline" class="alert-warning" style="display: none;">
+        📡 Sin conexión a internet. Los videos requieren datos, pero las Calculadoras y Códigos siguen funcionando.
+      </div>
+
+      <div id="lista-videos" class="videos-grid"></div>
+    </section>
+
+    <!-- PESTAÑA 2: CALCULADORAS -->
+    <section id="tab-calculadoras" class="tab-content">
+      
+      <!-- Calculadora 1: Sensores NTC -->
+      <div class="card">
+        <h2>🌡️ Sensores NTC (Ambiente, Pozo y Descarga)</h2>
+        
+        <label for="ntc-nominal">1. Valor nominal del sensor (a 25 °C):</label>
+        <select id="ntc-nominal" class="input-box" onchange="calcularNTC()">
+          <option value="5">5 kΩ (Ambiente / Pozo común)</option>
+          <option value="10" selected>10 kΩ (Estándar Midea / Mirage)</option>
+          <option value="15">15 kΩ (Algunas placas Gree / LG)</option>
+          <option value="20">20 kΩ (Sensores específicos)</option>
+          <option value="50">50 kΩ (Descarga compresor Inverter)</option>
+        </select>
+
+        <label for="ntc-temp">2. Temperatura medida (°C):</label>
+        <input type="number" id="ntc-temp" class="input-box" value="25" step="0.5" oninput="calcularNTC()">
+
+        <div id="resultado-ntc" class="result-box"></div>
+
+        <details class="guide-details">
+          <summary>📖 Guía rápida de uso en taller</summary>
+          <ul>
+            <li><strong>Desconecta el sensor:</strong> Nunca midas resistencia con el sensor conectado a la tarjeta.</li>
+            <li><strong>Mide la temperatura real:</strong> Usa un termómetro digital junto al bulbo del sensor.</li>
+            <li><strong>Diagnóstico:</strong> Si sale del rango (±5%), marca infinito (OL) o 0 Ω, reemplázalo.</li>
+            <li><strong>Nota térmica:</strong> A mayor temperatura, menor resistencia (coeficiente negativo).</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- Calculadora 2: Sobrecalentamiento y Subenfriamiento -->
+      <div class="card">
+        <h2>❄️ Sobrecalentamiento y Subenfriamiento</h2>
+
+        <label for="frigo-tipo">1. Tipo de medición en el equipo:</label>
+        <select id="frigo-tipo" class="input-box" onchange="calcularFrigo()">
+          <option value="SH">Sobrecalentamiento (Línea de Succión / Tubo grueso)</option>
+          <option value="SC">Subenfriamiento (Línea de Líquido / Tubo delgado)</option>
+        </select>
+
+        <label for="frigo-sat">2. Temperatura de saturación en manómetro (°C):</label>
+        <input type="number" id="frigo-sat" class="input-box" value="5" step="0.5" oninput="calcularFrigo()">
+
+        <label for="frigo-tub">3. Temperatura real medida en tubería (°C):</label>
+        <input type="number" id="frigo-tub" class="input-box" value="12" step="0.5" oninput="calcularFrigo()">
+
+        <div id="resultado-frigo" class="result-box"></div>
+
+        <details class="guide-details">
+          <summary>📖 Guía rápida de diagnóstico en campo</summary>
+          <ul>
+            <li><strong>Sobrecalentamiento (SH = T. Succión − T. Sat. Baja):</strong> Ideal entre <strong>5 °C y 8 °C</strong>.</li>
+            <li><strong>SH Alto (&gt; 10 °C):</strong> Falta de gas o capilar/válvula obstruida.</li>
+            <li><strong>SH Bajo (&lt; 3 °C):</strong> Exceso de gas o falta de flujo de aire (filtros/turbina sucios).</li>
+            <li><strong>Subenfriamiento (SC = T. Sat. Alta − T. Líquido):</strong> Ideal entre <strong>4 °C y 7 °C</strong>.</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- Calculadora 3: Consumo Eléctrico Rápido -->
+      <div class="card">
+        <h2>⚡ Verificador de Amperaje (BTU a Amperes)</h2>
+        
+        <label for="amp-btu">1. Capacidad del equipo:</label>
+        <select id="amp-btu" class="input-box" onchange="calcularAmperaje()">
+          <option value="12000">1 Tonelada (12,000 BTU)</option>
+          <option value="18000">1.5 Toneladas (18,000 BTU)</option>
+          <option value="24000">2 Toneladas (24,000 BTU)</option>
+        </select>
+
+        <label for="amp-volt">2. Voltaje de alimentación:</label>
+        <select id="amp-volt" class="input-box" onchange="calcularAmperaje()">
+          <option value="110">110V - 127V</option>
+          <option value="220" selected>220V - 240V</option>
+        </select>
+
+        <label for="amp-medido">3. Amperaje medido con pinza (A):</label>
+        <input type="number" id="amp-medido" class="input-box" value="5.2" step="0.1" oninput="calcularAmperaje()">
+
+        <div id="resultado-amp" class="result-box"></div>
+      </div>
+
+    </section>
+
+    <!-- PESTAÑA 3: CÓDIGOS DE FALLA -->
+    <section id="tab-codigos" class="tab-content">
+      <div class="card">
+        <h2>⚠️ Códigos de Falla</h2>
+        <p class="subtitle">Busca un código (ej. E1, P4, F1) o filtra por etapa.</p>
+
+        <input type="text" id="buscador-codigos" class="input-box" placeholder="🔍 Buscar código o síntoma..." oninput="filtrarCodigos()">
+
+        <div class="filter-chips" id="filtros-codigos">
+          <button class="chip active" onclick="seleccionarEtapaCodigo('Todas', this)">Todas</button>
+          <button class="chip" onclick="seleccionarEtapaCodigo('Comunicación', this)">Comunicación</button>
+          <button class="chip" onclick="seleccionarEtapaCodigo('Sensado', this)">Sensado</button>
+          <button class="chip" onclick="seleccionarEtapaCodigo('Potencia', this)">Potencia</button>
+          <button class="chip" onclick="seleccionarEtapaCodigo('Alimentación', this)">Alimentación</button>
+          <button class="chip" onclick="seleccionarEtapaCodigo('Frigorífico', this)">Frigorífico</button>
+        </div>
+      </div>
+
+      <div id="lista-codigos" class="codigos-list"></div>
+    </section>
+
+  </main>
+
+  <!-- CARGA DE ARCHIVOS ORDENADA -->
+  <script src="./datos_videos.js"></script>
+  <script src="./datos_codigos.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
