@@ -220,6 +220,7 @@ function filtrarCodigos() {
     const coincideEtapa = etapaCodigoActual === "Todas" || c.etapa === etapaCodigoActual;
     const coincideTexto =
       c.codigo.toLowerCase().includes(texto) ||
+      (c.marca && c.marca.toLowerCase().includes(texto)) ||
       c.titulo.toLowerCase().includes(texto) ||
       c.revision.toLowerCase().includes(texto) ||
       c.solucion.toLowerCase().includes(texto);
@@ -232,6 +233,7 @@ function filtrarCodigos() {
   }
 
   filtrados.forEach(item => {
+    const marcaTexto = item.marca ? `<div class="codigo-section"><strong>Marcas:</strong> ${item.marca}</div>` : "";
     contenedor.innerHTML += `
       <div class="codigo-card">
         <div class="codigo-header">
@@ -239,6 +241,7 @@ function filtrarCodigos() {
           <span class="etapa-tag">${item.etapa}</span>
         </div>
         <h3>${item.titulo}</h3>
+        ${marcaTexto}
         <div class="codigo-section"><strong>Paso a paso:</strong> ${item.revision}</div>
         <div class="codigo-section"><strong>Solución:</strong> ${item.solucion}</div>
         <div class="codigo-section"><strong>Herramientas:</strong> ${item.herramientas}</div>
@@ -246,6 +249,7 @@ function filtrarCodigos() {
     `;
   });
 }
+
 
 function seleccionarEtapaInverter(etapa, boton) {
   etapaInverterActual = etapa;
@@ -410,15 +414,20 @@ function calcularAmperaje() {
 // 6. COMPARTIR APP Y ACTUALIZACIÓN DE SERVICE WORKER
 function compartirApp() {
   const urlApp = window.location.href;
-  const texto = "❄️ Te comparto mi Guía de Diagnóstico y Calculadoras para Minisplit: " + urlApp;
+  const texto = "❄️ Te comparto mi Guía de Diagnóstico y Calculadoras para Minisplit:";
 
   if (navigator.share) {
-    navigator.share({ title: "Guía Diagnóstico Minisplit", text: texto, url: urlApp }).catch(() => {});
+    navigator.share({
+      title: "Guía Diagnóstico Minisplit",
+      text: texto,
+      url: urlApp
+    }).catch(() => {});
   } else {
     const waHost = "api.whatsapp" + ".com/send?text=";
-    window.open("https://" + waHost + encodeURIComponent(texto), "_blank");
+    window.open("https://" + waHost + encodeURIComponent(texto + " " + urlApp), "_blank");
   }
 }
+
 
 function aplicarActualizacion() {
   if (nuevoWorkerEsperando) {
