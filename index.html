@@ -3,217 +3,222 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guía Diagnóstico Minisplit v3.0</title>
+  <title>Guía Diagnóstico Minisplit v4.0</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f172a">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <div class="header-top">
-      <div>
-        <h1>❄️ Guía Minisplit <span>v3.0</span></h1>
-        <p>Videoguías, checklist y diagnóstico en campo</p>
+  <!-- PANTALLA DE INICIO (BIENVENIDA CON AVATAR) -->
+  <div id="pantalla-bienvenida" class="welcome-screen">
+    <div class="welcome-card">
+      <div class="welcome-avatar-ring">
+        <img src="./img/avatar.png" alt="Técnico Instalador" class="welcome-avatar-img">
       </div>
-      <button class="btn-share" onclick="compartirApp()" title="Compartir por WhatsApp">
-        📲 Compartir
+      <span class="welcome-badge">EDICIÓN DE TALLER Y CAMPO · v4.0</span>
+      <h1>Guía Diagnóstico Minisplit</h1>
+      <p>Videoguías paso a paso, tarjetas gráficas de fallas, checklist de servicio y calculadoras técnicas.</p>
+      <button class="btn-entrar" onclick="entrarALaApp()">
+        🚀 Entrar al Taller
       </button>
     </div>
-  </header>
+  </div>
 
-  <nav class="tabs-nav">
-    <button class="tab-btn active" onclick="cambiarPestana('videos', this)">🎥 Videos</button>
-    <button class="tab-btn" onclick="cambiarPestana('checklist', this)">✅ Checklist</button>
-    <button class="tab-btn" onclick="cambiarPestana('fallas', this)">⚠️ Fallas</button>
-    <button class="tab-btn" onclick="cambiarPestana('calculadoras', this)">🧮 Cálculos</button>
-  </nav>
-
-  <main class="container">
-
-    <!-- PESTAÑA 1: VIDEOS DE YOUTUBE -->
-    <section id="tab-videos" class="tab-content active">
-      <div class="card">
-        <h2>Videoteca Técnica</h2>
-        <p class="subtitle">Toca un video para reproducirlo aquí mismo sin salir de la app.</p>
-        
-        <input type="text" id="buscador-videos" class="input-box" placeholder="🔍 Buscar video (ej. vacío, gas, sensor, E1)..." oninput="filtrarVideos()">
-        
-        <div class="filter-chips" id="filtros-videos">
-          <button class="chip active" onclick="seleccionarCatVideo('Todos', this)">Todos</button>
-          <button class="chip" onclick="seleccionarCatVideo('Instalación', this)">Instalación</button>
-          <button class="chip" onclick="seleccionarCatVideo('Mantenimiento', this)">Mantenimiento</button>
-          <button class="chip" onclick="seleccionarCatVideo('Diagnóstico', this)">Diagnóstico</button>
-        </div>
-      </div>
-
-      <div id="aviso-offline" class="alert-warning" style="display: none;">
-        📡 Sin conexión a internet. Los videos requieren datos, pero el Checklist, Fallas y Cálculos funcionan offline.
-      </div>
-
-      <div id="lista-videos" class="videos-grid"></div>
-    </section>
-
-    <!-- PESTAÑA 2: CHECKLIST INTERACTIVO -->
-    <section id="tab-checklist" class="tab-content">
-      <div class="card">
-        <div class="checklist-header">
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-principal" style="display: none;">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-box" onclick="mostrarBienvenida()" title="Volver a portada">
+          <img src="./img/avatar.png" alt="Técnico" class="avatar-tecnico">
           <div>
-            <h2>✅ Checklist de Servicio</h2>
-            <p class="subtitle">Tu progreso se guarda automáticamente en el celular.</p>
-          </div>
-          <button class="btn-reset" onclick="reiniciarChecklist()">🔄 Reiniciar</button>
-        </div>
-
-        <div class="sub-tabs">
-          <button class="sub-btn active" onclick="cambiarSubChecklist('instalacion', this)">🛠️ Instalación</button>
-          <button class="sub-btn" onclick="cambiarSubChecklist('mantenimiento', this)">🧼 Mantenimiento</button>
-        </div>
-
-        <div class="progress-bar-bg">
-          <div id="checklist-progreso" class="progress-bar-fill" style="width: 0%;"></div>
-        </div>
-        <p id="checklist-contador" class="progress-text">0 de 0 completados</p>
-
-        <div id="contenedor-checklist" class="checklist-items"></div>
-      </div>
-    </section>
-    <!-- PESTAÑA 3: CÓDIGOS DE FALLA Y DIAGNÓSTICO INVERTER -->
-    <section id="tab-fallas" class="tab-content">
-      <div class="card">
-        <h2>⚠️ Diagnóstico de Fallas</h2>
-        <div class="sub-tabs">
-          <button class="sub-btn active" onclick="cambiarSubFallas('codigos', this)">📋 Códigos de Error</button>
-          <button class="sub-btn" onclick="cambiarSubFallas('inverter', this)">🔌 Tarjetas Inverter</button>
-        </div>
-
-        <!-- SUB-VISTA A: CÓDIGOS -->
-        <div id="sub-codigos">
-          <input type="text" id="buscador-codigos" class="input-box" placeholder="🔍 Buscar código (ej. E1, P0, F1) o síntoma..." oninput="filtrarCodigos()">
-          <div class="filter-chips" id="filtros-codigos">
-            <button class="chip active" onclick="seleccionarEtapaCodigo('Todas', this)">Todas</button>
-            <button class="chip" onclick="seleccionarEtapaCodigo('Comunicación', this)">Comunicación</button>
-            <button class="chip" onclick="seleccionarEtapaCodigo('Sensado', this)">Sensado</button>
-            <button class="chip" onclick="seleccionarEtapaCodigo('Potencia', this)">Potencia</button>
-            <button class="chip" onclick="seleccionarEtapaCodigo('Alimentación', this)">Alimentación</button>
-            <button class="chip" onclick="seleccionarEtapaCodigo('Frigorífico', this)">Frigorífico</button>
+            <h1>❄️ Guía Minisplit <span>v4.0</span></h1>
+            <p>Toca el avatar para volver al inicio</p>
           </div>
         </div>
-
-        <!-- SUB-VISTA B: INVERTER -->
-        <div id="sub-inverter" style="display: none;">
-          <p class="subtitle">Guía paso a paso para mediciones en banco o equipo.</p>
-          <div class="filter-chips" id="filtros-inverter">
-            <button class="chip active" onclick="seleccionarEtapaInverter('Todas', this)">Todas</button>
-            <button class="chip" onclick="seleccionarEtapaInverter('En Frío', this)">En Frío (Sin luz)</button>
-            <button class="chip" onclick="seleccionarEtapaInverter('Fuentes DC', this)">Fuentes DC</button>
-            <button class="chip" onclick="seleccionarEtapaInverter('Señales', this)">Señales</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="lista-codigos" class="codigos-list"></div>
-      <div id="lista-inverter" class="codigos-list" style="display: none;"></div>
-    </section>
-
-    <!-- PESTAÑA 4: CALCULADORAS -->
-    <section id="tab-calculadoras" class="tab-content">
-      
-      <!-- CALCULADORA 1: CONVERSOR PSI A TEMPERATURA -->
-      <div class="card">
-        <h2>🧭 Conversor PSI a Temperatura de Saturación</h2>
-        
-        <label for="pt-gas">1. Tipo de refrigerante:</label>
-        <select id="pt-gas" class="input-box" onchange="calcularPT()">
-          <option value="R410A" selected>R-410A (Inverter / Alta eficiencia)</option>
-          <option value="R32">R-32 (Nueva generación)</option>
-          <option value="R22">R-22 (Equipos convencionales antiguos)</option>
-        </select>
-
-        <label for="pt-psi">2. Presión leída en manómetro (PSI):</label>
-        <input type="number" id="pt-psi" class="input-box" value="118" step="1" oninput="calcularPT()">
-
-        <div id="resultado-pt" class="result-box"></div>
-        <button class="btn-secondary" onclick="pasarTemperaturaASH()">
-          ⬇️ Usar esta temperatura en Sobrecalentamiento
+        <button class="btn-share" onclick="compartirApp()" title="Compartir por WhatsApp">
+          📲 Compartir
         </button>
       </div>
-      <!-- CALCULADORA 2: SOBRECALENTAMIENTO Y SUBENFRIAMIENTO -->
-      <div class="card" id="card-frigo">
-        <h2>❄️ Sobrecalentamiento y Subenfriamiento</h2>
+    </header>
 
-        <label for="frigo-tipo">1. Tipo de medición en el equipo:</label>
-        <select id="frigo-tipo" class="input-box" onchange="calcularFrigo()">
-          <option value="SH">Sobrecalentamiento (Línea de Succión / Tubo grueso)</option>
-          <option value="SC">Subenfriamiento (Línea de Líquido / Tubo delgado)</option>
-        </select>
+    <!-- BARRA DE 5 PESTAÑAS -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="cambiarPestana('videos', this)">🎥 Videos</button>
+      <button class="tab-btn" onclick="cambiarPestana('tarjetas', this)">🖼️ Tarjetas</button>
+      <button class="tab-btn" onclick="cambiarPestana('checklist', this)">✅ Checklist</button>
+      <button class="tab-btn" onclick="cambiarPestana('fallas', this)">⚠️ Fallas</button>
+      <button class="tab-btn" onclick="cambiarPestana('calculadoras', this)">🧮 Cálculos</button>
+    </nav>
 
-        <label for="frigo-sat">2. Temperatura de saturación en manómetro (°C):</label>
-        <input type="number" id="frigo-sat" class="input-box" value="4.5" step="0.5" oninput="calcularFrigo()">
+    <main class="container">
 
-        <label for="frigo-tub">3. Temperatura real medida en tubería (°C):</label>
-        <input type="number" id="frigo-tub" class="input-box" value="11.5" step="0.5" oninput="calcularFrigo()">
+      <!-- PESTAÑA 1: VIDEOS DE YOUTUBE -->
+      <section id="tab-videos" class="tab-content active">
+        <div class="card">
+          <h2>Videoteca Técnica</h2>
+          <p class="subtitle">Toca un video para reproducirlo aquí mismo sin salir de la app.</p>
+          <input type="text" id="buscador-videos" class="input-box" placeholder="🔍 Buscar video (ej. vacío, gas, sensor)..." oninput="filtrarVideos()">
+          <div class="filter-chips" id="filtros-videos">
+            <button class="chip active" onclick="seleccionarCatVideo('Todos', this)">Todos</button>
+            <button class="chip" onclick="seleccionarCatVideo('Instalación', this)">Instalación</button>
+            <button class="chip" onclick="seleccionarCatVideo('Mantenimiento', this)">Mantenimiento</button>
+            <button class="chip" onclick="seleccionarCatVideo('Diagnóstico', this)">Diagnóstico</button>
+          </div>
+        </div>
 
-        <div id="resultado-frigo" class="result-box"></div>
+        <div id="aviso-offline" class="alert-warning" style="display: none;">
+          📡 Sin conexión a internet. Los videos requieren datos, pero tus tarjetas, checklist y cálculos funcionan offline.
+        </div>
 
-        <details class="guide-details">
-          <summary>📖 Guía rápida de diagnóstico en campo</summary>
-          <ul>
-            <li><strong>Sobrecalentamiento (SH = T. Succión − T. Sat. Baja):</strong> Ideal entre <strong>5 °C y 8 °C</strong>.</li>
-            <li><strong>SH Alto (&gt; 10 °C):</strong> Falta de gas o capilar/válvula obstruida.</li>
-            <li><strong>SH Bajo (&lt; 3 °C):</strong> Exceso de gas o falta de flujo de aire (filtros/turbina sucios).</li>
-            <li><strong>Subenfriamiento (SC = T. Sat. Alta − T. Líquido):</strong> Ideal entre <strong>4 °C y 7 °C</strong>.</li>
-          </ul>
-        </details>
-      </div>
+        <div id="lista-videos" class="videos-grid"></div>
+      </section>
 
-      <!-- CALCULADORA 3: SENSORES NTC -->
-      <div class="card">
-        <h2>🌡️ Sensores NTC (Ambiente, Pozo y Descarga)</h2>
-        
-        <label for="ntc-nominal">1. Valor nominal del sensor (a 25 °C):</label>
-        <select id="ntc-nominal" class="input-box" onchange="calcularNTC()">
-          <option value="5">5 kΩ (Ambiente / Pozo común)</option>
-          <option value="10" selected>10 kΩ (Estándar Midea / Mirage)</option>
-          <option value="15">15 kΩ (Algunas placas Gree / LG)</option>
-          <option value="20">20 kΩ (Sensores específicos)</option>
-          <option value="50">50 kΩ (Descarga compresor Inverter)</option>
-        </select>
+      <!-- PESTAÑA 2: TARJETAS GRÁFICAS DE DIAGNÓSTICO (GOOGLE SHEETS) -->
+      <section id="tab-tarjetas" class="tab-content">
+        <div class="card">
+          <div class="checklist-header">
+            <div>
+              <h2>🖼️ Tarjetas de Diagnóstico</h2>
+              <p class="subtitle">Toca cualquier tarjeta para verla en pantalla completa.</p>
+            </div>
+            <button class="btn-reset" onclick="cargarTarjetasDesdeSheets(true)" title="Sincronizar con Google Sheets">🔄 Sincronizar</button>
+          </div>
+          <input type="text" id="buscador-tarjetas" class="input-box" placeholder="🔍 Buscar tarjeta (ej. D-01, hielo, compresor, olor)..." oninput="filtrarTarjetas()">
+          <div id="estado-sheets" class="sheets-status">Cargando tarjetas...</div>
+        </div>
 
-        <label for="ntc-temp">2. Temperatura medida (°C):</label>
-        <input type="number" id="ntc-temp" class="input-box" value="25" step="0.5" oninput="calcularNTC()">
+        <div id="lista-tarjetas" class="tarjetas-grid"></div>
+      </section>
+      <!-- PESTAÑA 3: CHECKLIST INTERACTIVO -->
+      <section id="tab-checklist" class="tab-content">
+        <div class="card">
+          <div class="checklist-header">
+            <div>
+              <h2>✅ Checklist de Servicio</h2>
+              <p class="subtitle">Tu progreso se guarda automáticamente en el celular.</p>
+            </div>
+            <button class="btn-reset" onclick="reiniciarChecklist()">🔄 Reiniciar</button>
+          </div>
 
-        <div id="resultado-ntc" class="result-box"></div>
-      </div>
+          <div class="sub-tabs">
+            <button class="sub-btn active" onclick="cambiarSubChecklist('instalacion', this)">🛠️ Instalación</button>
+            <button class="sub-btn" onclick="cambiarSubChecklist('mantenimiento', this)">🧼 Mantenimiento</button>
+          </div>
 
-      <!-- CALCULADORA 4: VERIFICADOR DE AMPERAJE -->
-      <div class="card">
-        <h2>⚡ Verificador de Amperaje (BTU a Amperes)</h2>
-        
-        <label for="amp-btu">1. Capacidad del equipo:</label>
-        <select id="amp-btu" class="input-box" onchange="calcularAmperaje()">
-          <option value="12000">1 Tonelada (12,000 BTU)</option>
-          <option value="18000">1.5 Toneladas (18,000 BTU)</option>
-          <option value="24000">2 Toneladas (24,000 BTU)</option>
-        </select>
+          <div class="progress-bar-bg">
+            <div id="checklist-progreso" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+          <p id="checklist-contador" class="progress-text">0 de 0 completados</p>
 
-        <label for="amp-volt">2. Voltaje de alimentación:</label>
-        <select id="amp-volt" class="input-box" onchange="calcularAmperaje()">
-          <option value="110">110V - 127V</option>
-          <option value="220" selected>220V - 240V</option>
-        </select>
+          <div id="contenedor-checklist" class="checklist-items"></div>
+        </div>
+      </section>
 
-        <label for="amp-medido">3. Amperaje medido con pinza (A):</label>
-        <input type="number" id="amp-medido" class="input-box" value="5.2" step="0.1" oninput="calcularAmperaje()">
+      <!-- PESTAÑA 4: CÓDIGOS DE FALLA Y DIAGNÓSTICO INVERTER -->
+      <section id="tab-fallas" class="tab-content">
+        <div class="card">
+          <h2>⚠️ Códigos y Placas Inverter</h2>
+          <div class="sub-tabs">
+            <button class="sub-btn active" onclick="cambiarSubFallas('codigos', this)">📋 Códigos de Error</button>
+            <button class="sub-btn" onclick="cambiarSubFallas('inverter', this)">🔌 Tarjetas Inverter</button>
+          </div>
 
-        <div id="resultado-amp" class="result-box"></div>
-      </div>
+          <div id="sub-codigos">
+            <input type="text" id="buscador-codigos" class="input-box" placeholder="🔍 Buscar código (ej. E1, CH53, LG) o síntoma..." oninput="filtrarCodigos()">
+            <div class="filter-chips" id="filtros-codigos">
+              <button class="chip active" onclick="seleccionarEtapaCodigo('Todas', this)">Todas</button>
+              <button class="chip" onclick="seleccionarEtapaCodigo('Comunicación', this)">Comunicación</button>
+              <button class="chip" onclick="seleccionarEtapaCodigo('Sensado', this)">Sensado</button>
+              <button class="chip" onclick="seleccionarEtapaCodigo('Potencia', this)">Potencia</button>
+              <button class="chip" onclick="seleccionarEtapaCodigo('Alimentación', this)">Alimentación</button>
+              <button class="chip" onclick="seleccionarEtapaCodigo('Frigorífico', this)">Frigorífico</button>
+            </div>
+          </div>
 
-    </section>
+          <div id="sub-inverter" style="display: none;">
+            <p class="subtitle">Guía paso a paso para mediciones en banco o equipo.</p>
+            <div class="filter-chips" id="filtros-inverter">
+              <button class="chip active" onclick="seleccionarEtapaInverter('Todas', this)">Todas</button>
+              <button class="chip" onclick="seleccionarEtapaInverter('En Frío', this)">En Frío (Sin luz)</button>
+              <button class="chip" onclick="seleccionarEtapaInverter('Fuentes DC', this)">Fuentes DC</button>
+              <button class="chip" onclick="seleccionarEtapaInverter('Señales', this)">Señales</button>
+            </div>
+          </div>
+        </div>
 
-  </main>
+        <div id="lista-codigos" class="codigos-list"></div>
+        <div id="lista-inverter" class="codigos-list" style="display: none;"></div>
+      </section>
 
-  <!-- MODAL REPRODUCTOR DE VIDEO INTEGRADO -->
+      <!-- PESTAÑA 5: CALCULADORAS -->
+      <section id="tab-calculadoras" class="tab-content">
+        <div class="card">
+          <h2>🧭 Conversor PSI a Temperatura de Saturación</h2>
+          <label for="pt-gas">1. Tipo de refrigerante:</label>
+          <select id="pt-gas" class="input-box" onchange="calcularPT()">
+            <option value="R410A" selected>R-410A (Inverter / Alta eficiencia)</option>
+            <option value="R32">R-32 (Nueva generación)</option>
+            <option value="R22">R-22 (Equipos convencionales antiguos)</option>
+          </select>
+          <label for="pt-psi">2. Presión leída en manómetro (PSI):</label>
+          <input type="number" id="pt-psi" class="input-box" value="118" step="1" oninput="calcularPT()">
+          <div id="resultado-pt" class="result-box"></div>
+          <button class="btn-secondary" onclick="pasarTemperaturaASH()">⬇️ Usar esta temperatura en Sobrecalentamiento</button>
+        </div>
+
+        <div class="card" id="card-frigo">
+          <h2>❄️ Sobrecalentamiento y Subenfriamiento</h2>
+          <label for="frigo-tipo">1. Tipo de medición en el equipo:</label>
+          <select id="frigo-tipo" class="input-box" onchange="calcularFrigo()">
+            <option value="SH">Sobrecalentamiento (Línea de Succión / Tubo grueso)</option>
+            <option value="SC">Subenfriamiento (Línea de Líquido / Tubo delgado)</option>
+          </select>
+          <label for="frigo-sat">2. Temperatura de saturación en manómetro (°C):</label>
+          <input type="number" id="frigo-sat" class="input-box" value="4.5" step="0.5" oninput="calcularFrigo()">
+          <label for="frigo-tub">3. Temperatura real medida en tubería (°C):</label>
+          <input type="number" id="frigo-tub" class="input-box" value="11.5" step="0.5" oninput="calcularFrigo()">
+          <div id="resultado-frigo" class="result-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>🌡️ Sensores NTC (Ambiente, Pozo y Descarga)</h2>
+          <label for="ntc-nominal">1. Valor nominal del sensor (a 25 °C):</label>
+          <select id="ntc-nominal" class="input-box" onchange="calcularNTC()">
+            <option value="5">5 kΩ (Ambiente / Pozo común)</option>
+            <option value="10" selected>10 kΩ (Estándar Midea / Mirage)</option>
+            <option value="15">15 kΩ (Algunas placas Gree / LG)</option>
+            <option value="20">20 kΩ (Sensores específicos)</option>
+            <option value="50">50 kΩ (Descarga compresor Inverter)</option>
+          </select>
+          <label for="ntc-temp">2. Temperatura medida (°C):</label>
+          <input type="number" id="ntc-temp" class="input-box" value="25" step="0.5" oninput="calcularNTC()">
+          <div id="resultado-ntc" class="result-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>⚡ Verificador de Amperaje (BTU a Amperes)</h2>
+          <label for="amp-btu">1. Capacidad del equipo:</label>
+          <select id="amp-btu" class="input-box" onchange="calcularAmperaje()">
+            <option value="12000">1 Tonelada (12,000 BTU)</option>
+            <option value="18000">1.5 Toneladas (18,000 BTU)</option>
+            <option value="24000">2 Toneladas (24,000 BTU)</option>
+          </select>
+          <label for="amp-volt">2. Voltaje de alimentación:</label>
+          <select id="amp-volt" class="input-box" onchange="calcularAmperaje()">
+            <option value="110">110V - 127V</option>
+            <option value="220" selected>220V - 240V</option>
+          </select>
+          <label for="amp-medido">3. Amperaje medido con pinza (A):</label>
+          <input type="number" id="amp-medido" class="input-box" value="5.2" step="0.1" oninput="calcularAmperaje()">
+          <div id="resultado-amp" class="result-box"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL REPRODUCTOR DE VIDEO -->
   <div id="modal-video" class="modal-overlay" style="display: none;" onclick="cerrarModalVideo(event)">
     <div class="modal-content">
       <div class="modal-header">
@@ -231,15 +236,28 @@
     </div>
   </div>
 
-  <!-- BANNER DE ACTUALIZACIÓN AUTOMÁTICA -->
+  <!-- MODAL VISOR DE TARJETA GRÁFICA EN PANTALLA COMPLETA -->
+  <div id="modal-tarjeta" class="modal-overlay" style="display: none;" onclick="cerrarModalTarjeta(event)">
+    <div class="modal-content modal-tarjeta-box">
+      <div class="modal-header">
+        <h3 id="modal-tarjeta-titulo">Tarjeta de Diagnóstico</h3>
+        <button class="btn-close-modal" onclick="cerrarModalTarjeta(null, true)">✕</button>
+      </div>
+      <div class="tarjeta-zoom-wrapper">
+        <img id="modal-tarjeta-img" src="" alt="Tarjeta técnica">
+      </div>
+    </div>
+  </div>
+
+  <!-- BANNER DE ACTUALIZACIÓN -->
   <div id="banner-update" class="update-banner" style="display: none;" onclick="aplicarActualizacion()">
     🚀 Nueva versión disponible. <strong>Toca aquí para actualizar</strong>
   </div>
 
-  <!-- CARGA DE SCRIPTS EN ORDEN -->
   <script src="./datos_videos.js"></script>
   <script src="./datos_codigos.js"></script>
   <script src="./datos_inverter.js"></script>
+  <script src="./datos_tarjetas.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

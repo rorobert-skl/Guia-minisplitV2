@@ -5,6 +5,7 @@ let etapaInverterActual = "Todas";
 let tipoChecklistActual = "instalacion";
 let ultimaTempSatCalculada = 4.5;
 let nuevoWorkerEsperando = null;
+let tarjetasCargadas = [];
 
 // DATOS DEL CHECKLIST
 const CHECKLIST_BASE = {
@@ -34,7 +35,30 @@ const CHECKLIST_BASE = {
   ]
 };
 
-// 1. NAVEGACIÓN ENTRE PESTAÑAS PRINCIPALES
+// SEGURIDAD: ESCAPAR TEXTO EXTERNO (ANTI-XSS)
+function escaparTexto(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// 0. PANTALLA DE BIENVENIDA CON AVATAR
+function entrarALaApp() {
+  document.getElementById("pantalla-bienvenida").style.display = "none";
+  document.getElementById("app-principal").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function mostrarBienvenida() {
+  document.getElementById("app-principal").style.display = "none";
+  document.getElementById("pantalla-bienvenida").style.display = "flex";
+}
+
+// 1. NAVEGACIÓN ENTRE PESTAÑAS
 function cambiarPestana(nombrePestana, boton) {
   document.querySelectorAll(".tab-content").forEach(sec => sec.classList.remove("active"));
   document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
@@ -44,7 +68,7 @@ function cambiarPestana(nombrePestana, boton) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// 2. VIDEOS DE YOUTUBE Y MODAL INTEGRADO
+// 2. VIDEOS DE YOUTUBE Y MODAL
 function obtenerIdYouTube(url) {
   const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
   const match = url.match(regExp);
@@ -77,27 +101,23 @@ function filtrarVideos() {
   filtrados.forEach(video => {
     const videoId = obtenerIdYouTube(video.url);
     const ytHost = "img.youtube" + ".com/vi/";
-    const thumbUrl = videoId ? "https://" + ytHost + videoId + "/hqdefault.jpg" : "./icono.png";
+    const thumbUrl = videoId ? "https://" + ytHost + videoId + "/hqdefault.jpg" : "./img/icono.png";
     const urlSegura = video.url.startsWith("http") ? video.url : "https://" + video.url;
-    const tituloLimpio = video.titulo.replace(/'/g, "\\'");
+    const tituloLimpio = escaparTexto(video.titulo);
 
     contenedor.innerHTML += `
       <article class="video-card">
         <div class="video-thumb-wrapper" onclick="abrirModalVideo('${videoId}', '${tituloLimpio}', '${urlSegura}')">
-          <img src="${thumbUrl}" alt="${video.titulo}" loading="lazy">
+          <img src="${thumbUrl}" alt="${tituloLimpio}" loading="lazy">
           <div class="play-overlay">▶</div>
-          <span class="video-badge">${video.categoria}</span>
+          <span class="video-badge">${escaparTexto(video.categoria)}</span>
         </div>
         <div class="video-info">
-          <h3>${video.titulo}</h3>
-          <p>${video.descripcion}</p>
+          <h3>${tituloLimpio}</h3>
+          <p>${escaparTexto(video.descripcion)}</p>
           <div class="video-actions">
-            <button class="btn-youtube" onclick="abrirModalVideo('${videoId}', '${tituloLimpio}', '${urlSegura}')">
-              ▶ Ver aquí
-            </button>
-            <a href="${urlSegura}" target="_blank" rel="noopener noreferrer" class="btn-ext" title="Abrir en app de YouTube">
-              ↗
-            </a>
+            <button class="btn-youtube" onclick="abrirModalVideo('${videoId}', '${tituloLimpio}', '${urlSegura}')">▶ Ver aquí</button>
+            <a href="${urlSegura}" target="_blank" rel="noopener noreferrer" class="btn-ext">↗</a>
           </div>
         </div>
       </article>
@@ -123,8 +143,113 @@ function cerrarModalVideo(event, forzar = false) {
     document.getElementById("modal-video").style.display = "none";
   }
 }
+// 2B. TARJETAS GRÁFICAS CON GOOGLE SHEETS (CSV) Y RESPALDO LOCAL
+function parsearCSV(textoCSV) {
+  const lineas = textoCSV.trim().split(/\r?\n/);
+  if (lineas.length < 2) return [];
+  const resultado = [];
 
-// 3. CHECKLIST INTERACTIVO CON MEMORIA LOCAL
+  for (let i = 1; i < lineas.length; i++) {
+    const cols = lineas[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").trim());
+    if (cols.length >= 4 && cols[0] && cols[3]) {
+      let rutaImg = cols[3];
+      // Si es una ruta local (./img/...), la normaliza para evitar fallos por mayúsculas
+      if (!rutaImg.startsWith("http")) {
+        rutaImg = rutaImg.toLowerCase();
+        if (!rutaImg.startsWith("./")) rutaImg = "./" + rutaImg.replace(/^\//, "");
+      }
+      resultado.push({
+        codigo: cols[0],
+        titulo: cols[1] || "Tarjeta de Diagnóstico",
+        categoria: cols[2] || "General",
+        imagen: rutaImg
+      });
+    }
+  }
+  return resultado;
+}
+
+async function cargarTarjetasDesdeSheets(forzarAviso = false) {
+  const estadoDiv = document.getElementById("estado-sheets");
+  const cacheGuardado = localStorage.getItem("minisplit_tarjetas_v4");
+  tarjetasCargadas = cacheGuardado ? JSON.parse(cacheGuardado) : TARJETAS_RESPALDO;
+  filtrarTarjetas();
+
+  if (!GOOGLE_SHEETS_CSV_URL || GOOGLE_SHEETS_CSV_URL.includes("PEGA_AQUI")) {
+    estadoDiv.textContent = `Mostrando ${tarjetasCargadas.length} tarjetas locales.`;
+    return;
+  }
+
+  try {
+    if (forzarAviso) estadoDiv.textContent = "⏳ Sincronizando con Google Sheets...";
+    const separador = GOOGLE_SHEETS_CSV_URL.includes("?") ? "&" : "?";
+    const resp = await fetch(GOOGLE_SHEETS_CSV_URL + separador + "t=" + Date.now());
+    if (!resp.ok) throw new Error("Error de red");
+    const texto = await resp.text();
+    const nuevas = parsearCSV(texto);
+
+    if (nuevas.length > 0) {
+      tarjetasCargadas = nuevas;
+      localStorage.setItem("minisplit_tarjetas_v4", JSON.stringify(nuevas));
+      filtrarTarjetas();
+      estadoDiv.textContent = `✅ Sincronizado (${nuevas.length} tarjetas activas)`;
+    }
+  } catch (err) {
+    estadoDiv.textContent = `📡 Modo offline: mostrando ${tarjetasCargadas.length} tarjetas guardadas.`;
+  }
+}
+
+
+function filtrarTarjetas() {
+  const texto = document.getElementById("buscador-tarjetas").value.toLowerCase();
+  const contenedor = document.getElementById("lista-tarjetas");
+  contenedor.innerHTML = "";
+
+  const filtradas = tarjetasCargadas.filter(t =>
+    t.codigo.toLowerCase().includes(texto) ||
+    t.titulo.toLowerCase().includes(texto) ||
+    t.categoria.toLowerCase().includes(texto)
+  );
+
+  if (filtradas.length === 0) {
+    contenedor.innerHTML = `<div class="card" style="grid-column: 1/-1;"><p>No se encontraron tarjetas con ese nombre.</p></div>`;
+    return;
+  }
+
+  filtradas.forEach(t => {
+    const cod = escaparTexto(t.codigo);
+    const tit = escaparTexto(t.titulo);
+    const cat = escaparTexto(t.categoria);
+    const img = escaparTexto(t.imagen);
+
+    contenedor.innerHTML += `
+      <article class="tarjeta-item-card" onclick="abrirModalTarjeta('${img}', '${cod} · ${tit}')">
+        <div class="tarjeta-thumb-box">
+          <img src="${img}" alt="${cod}" loading="lazy" onerror="this.src='./img/icono.png'">
+          <span class="tarjeta-cod-badge">${cod}</span>
+        </div>
+        <div class="tarjeta-caption">
+          <span>${cat}</span>
+          <h3>${tit}</h3>
+        </div>
+      </article>
+    `;
+  });
+}
+
+function abrirModalTarjeta(imgUrl, titulo) {
+  document.getElementById("modal-tarjeta-titulo").textContent = titulo;
+  document.getElementById("modal-tarjeta-img").src = imgUrl;
+  document.getElementById("modal-tarjeta").style.display = "flex";
+}
+
+function cerrarModalTarjeta(event, forzar = false) {
+  if (forzar || (event && event.target.id === "modal-tarjeta")) {
+    document.getElementById("modal-tarjeta").style.display = "none";
+  }
+}
+
+// 3. CHECKLIST INTERACTIVO
 function obtenerEstadoChecklist() {
   try {
     const guardado = JSON.parse(localStorage.getItem("minisplit_checklist_v3"));
@@ -233,23 +358,22 @@ function filtrarCodigos() {
   }
 
   filtrados.forEach(item => {
-    const marcaTexto = item.marca ? `<div class="codigo-section"><strong>Marcas:</strong> ${item.marca}</div>` : "";
+    const marcaTexto = item.marca ? `<div class="codigo-section"><strong>Marcas:</strong> ${escaparTexto(item.marca)}</div>` : "";
     contenedor.innerHTML += `
       <div class="codigo-card">
         <div class="codigo-header">
-          <span class="codigo-badge">${item.codigo}</span>
-          <span class="etapa-tag">${item.etapa}</span>
+          <span class="codigo-badge">${escaparTexto(item.codigo)}</span>
+          <span class="etapa-tag">${escaparTexto(item.etapa)}</span>
         </div>
-        <h3>${item.titulo}</h3>
+        <h3>${escaparTexto(item.titulo)}</h3>
         ${marcaTexto}
-        <div class="codigo-section"><strong>Paso a paso:</strong> ${item.revision}</div>
-        <div class="codigo-section"><strong>Solución:</strong> ${item.solucion}</div>
-        <div class="codigo-section"><strong>Herramientas:</strong> ${item.herramientas}</div>
+        <div class="codigo-section"><strong>Paso a paso:</strong> ${escaparTexto(item.revision)}</div>
+        <div class="codigo-section"><strong>Solución:</strong> ${escaparTexto(item.solucion)}</div>
+        <div class="codigo-section"><strong>Herramientas:</strong> ${escaparTexto(item.herramientas)}</div>
       </div>
     `;
   });
 }
-
 
 function seleccionarEtapaInverter(etapa, boton) {
   etapaInverterActual = etapa;
@@ -267,21 +391,20 @@ function filtrarInverter() {
   );
 
   filtrados.forEach(item => {
-    const listaHtml = item.pasos.map(p => `<li>${p}</li>`).join("");
+    const listaHtml = item.pasos.map(p => `<li>${escaparTexto(p)}</li>`).join("");
     contenedor.innerHTML += `
       <div class="codigo-card">
         <div class="codigo-header">
-          <span class="etapa-tag">${item.etapa}</span>
-          <span class="etapa-tag">🔧 ${item.herramienta}</span>
+          <span class="etapa-tag">${escaparTexto(item.etapa)}</span>
+          <span class="etapa-tag">🔧 ${escaparTexto(item.herramienta)}</span>
         </div>
-        <h3>${item.titulo}</h3>
+        <h3>${escaparTexto(item.titulo)}</h3>
         <ul class="inverter-list">${listaHtml}</ul>
       </div>
     `;
   });
 }
-
-// 5. CALCULADORAS (INCLUYE CONVERSOR PSI -> TEMPERATURA)
+// 5. CALCULADORAS
 function calcularPT() {
   const gas = document.getElementById("pt-gas").value;
   const psi = parseFloat(document.getElementById("pt-psi").value);
@@ -292,7 +415,6 @@ function calcularPT() {
     return;
   }
 
-  // Tablas de saturación [PSI, °C]
   const tablas = {
     R410A: [
       [50, -14.2], [70, -5.8], [90, 0.8], [105, 4.9], [118, 8.2],
@@ -327,11 +449,8 @@ function calcularPT() {
   }
 
   ultimaTempSatCalculada = parseFloat(tempC.toFixed(1));
-  let alertaCongelamiento = tempC < 0
-    ? "<br>⚠️ <strong>Alerta:</strong> Evaporación bajo 0 °C (riesgo de congelamiento en serpentín)."
-    : "";
-
-  resDiv.innerHTML = `<strong>Temperatura de saturación (${gas}):</strong> ${ultimaTempSatCalculada} °C ${alertaCongelamiento}`;
+  let alerta = tempC < 0 ? "<br>⚠️ <strong>Alerta:</strong> Evaporación bajo 0 °C (riesgo de congelamiento)." : "";
+  resDiv.innerHTML = `<strong>Temperatura de saturación (${gas}):</strong> ${ultimaTempSatCalculada} °C ${alerta}`;
 }
 
 function pasarTemperaturaASH() {
@@ -354,20 +473,16 @@ function calcularFrigo() {
 
   if (tipo === "SH") {
     const shNum = tTub - tSat;
-    const sh = shNum.toFixed(1);
     let estado = "✅ Rango óptimo (5 °C a 8 °C). Carga correcta.";
     if (shNum > 10) estado = "⚠️ SH Alto (> 10 °C): Posible falta de gas u obstrucción.";
     else if (shNum < 3) estado = "⚠️ SH Bajo (< 3 °C): Exceso de gas o evaporador sucio/sin flujo.";
-
-    resDiv.innerHTML = `<strong>Sobrecalentamiento (SH):</strong> ${sh} °C<br>${estado}`;
+    resDiv.innerHTML = `<strong>Sobrecalentamiento (SH):</strong> ${shNum.toFixed(1)} °C<br>${estado}`;
   } else {
     const scNum = tSat - tTub;
-    const sc = scNum.toFixed(1);
     let estado = "✅ Rango óptimo (4 °C a 7 °C).";
     if (scNum > 9) estado = "⚠️ SC Alto (> 9 °C): Sobrecarga de gas u obstrucción en línea líquida.";
     else if (scNum < 3) estado = "⚠️ SC Bajo (< 3 °C): Falta de refrigerante.";
-
-    resDiv.innerHTML = `<strong>Subenfriamiento (SC):</strong> ${sc} °C<br>${estado}`;
+    resDiv.innerHTML = `<strong>Subenfriamiento (SC):</strong> ${scNum.toFixed(1)} °C<br>${estado}`;
   }
 }
 
@@ -381,15 +496,8 @@ function calcularNTC() {
     return;
   }
 
-  const beta = 3950;
-  const t25 = 298.15;
-  const tK = tempC + 273.15;
-  const resistencia = r25 * Math.exp(beta * ((1 / tK) - (1 / t25)));
-
-  const min = (resistencia * 0.95).toFixed(2);
-  const max = (resistencia * 1.05).toFixed(2);
-
-  resDiv.innerHTML = `<strong>Resistencia esperada:</strong> ${resistencia.toFixed(2)} kΩ<br><strong>Rango aceptable (±5%):</strong> ${min} kΩ – ${max} kΩ`;
+  const resistencia = r25 * Math.exp(3950 * ((1 / (tempC + 273.15)) - (1 / 298.15)));
+  resDiv.innerHTML = `<strong>Resistencia esperada:</strong> ${resistencia.toFixed(2)} kΩ<br><strong>Rango aceptable (±5%):</strong> ${(resistencia * 0.95).toFixed(2)} kΩ – ${(resistencia * 1.05).toFixed(2)} kΩ`;
 }
 
 function calcularAmperaje() {
@@ -417,17 +525,12 @@ function compartirApp() {
   const texto = "❄️ Te comparto mi Guía de Diagnóstico y Calculadoras para Minisplit:";
 
   if (navigator.share) {
-    navigator.share({
-      title: "Guía Diagnóstico Minisplit",
-      text: texto,
-      url: urlApp
-    }).catch(() => {});
+    navigator.share({ title: "Guía Diagnóstico Minisplit", text: texto, url: urlApp }).catch(() => {});
   } else {
     const waHost = "api.whatsapp" + ".com/send?text=";
     window.open("https://" + waHost + encodeURIComponent(texto + " " + urlApp), "_blank");
   }
 }
-
 
 function aplicarActualizacion() {
   if (nuevoWorkerEsperando) {
@@ -439,6 +542,7 @@ function aplicarActualizacion() {
 // INICIALIZAR TODO AL CARGAR
 window.addEventListener("DOMContentLoaded", () => {
   filtrarVideos();
+  cargarTarjetasDesdeSheets(false);
   renderizarChecklist();
   filtrarCodigos();
   filtrarInverter();
@@ -468,4 +572,3 @@ window.addEventListener("DOMContentLoaded", () => {
     }).catch(err => console.log("SW error:", err));
   }
 });
-

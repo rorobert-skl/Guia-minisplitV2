@@ -1,5 +1,5 @@
 {
-  "name": "Guía Diagnóstico Minisplit v2.0",
+  "name": "Guía Diagnóstico Minisplit v4.0",
   "short_name": "Guía Minisplit",
   "start_url": "./index.html",
   "display": "standalone",
@@ -7,7 +7,7 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icono.png",
+      "src": "./img/icono.png",
       "sizes": "512x512",
       "type": "image/png"
     }

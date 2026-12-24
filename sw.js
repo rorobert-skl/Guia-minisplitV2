@@ -1,4 +1,4 @@
-const CACHE_NAME = "guia-minisplit-v3-1";
+const CACHE_NAME = "guia-minisplit-v4";
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -6,9 +6,21 @@ const ARCHIVOS = [
   "./datos_videos.js",
   "./datos_codigos.js",
   "./datos_inverter.js",
+  "./datos_tarjetas.js",
   "./app.js",
   "./manifest.json",
-  "./icono.png"
+  "./img/icono.png",
+  "./img/avatar.png",
+  "./img/d01.png",
+  "./img/d02.png",
+  "./img/d03.png",
+  "./img/d04.png",
+  "./img/d05.png",
+  "./img/d06.png",
+  "./img/d07.png",
+  "./img/d08.png",
+  "./img/d09.png",
+  "./img/d10.png"
 ];
 
 self.addEventListener("install", e => {
@@ -34,7 +46,12 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   e.respondWith(
-    caches.match(e.request).then(resp => resp || fetch(e.request))
+    fetch(e.request)
+      .then(resp => {
+        const copia = resp.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(e.request, copia));
+        return resp;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
-
