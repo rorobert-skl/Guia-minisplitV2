@@ -707,6 +707,62 @@
       background-color: rgba(239, 68, 68, 0.25);
     }
 
+    .btn-editar-venta {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-editar-venta:hover:not(:disabled) {
+      background-color: rgba(56, 189, 248, 0.26);
+    }
+
+    .card-editing {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 12px 24px rgba(2, 132, 199, 0.18);
+    }
+
+    .edit-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+
+    .edit-mode-banner.show {
+      display: flex;
+    }
+
+    .btn-cancel-edit {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-cancel-edit:hover {
+      border-color: var(--primary);
+      color: var(--text-main);
+    }
+
+    .ventas-table tbody tr.row-editing {
+      background-color: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
     @media (min-width: 780px) {
       .ventas-table-wrap {
         overflow-x: auto;
@@ -950,10 +1006,14 @@
         </article>
       </section>
 
-      <!-- 2. FORMULARIO RÁPIDO PARA NUEVO SERVICIO / VENTA -->
-      <section class="card">
-        <h2>➕ Registrar nuevo servicio o venta</h2>
-        <p class="subtitle">Captura rápida en taller o campo. Se guarda directamente en Supabase.</p>
+      <!-- 2. FORMULARIO RÁPIDO PARA NUEVO SERVICIO / VENTA (Y EDICIÓN) -->
+      <section class="card" id="card-form-venta">
+        <h2 id="titulo-form-venta">➕ Registrar nuevo servicio o venta</h2>
+        <p class="subtitle" id="subtitulo-form-venta">Captura rápida en taller o campo. Se guarda directamente en Supabase.</p>
+
+        <div id="banner-modo-edicion" class="edit-mode-banner" role="status">
+          <span id="texto-modo-edicion">Editando registro...</span>
+        </div>
 
         <form id="form-venta" novalidate>
           <div class="ventas-form-grid">
@@ -1004,6 +1064,7 @@
 
           <div class="ventas-form-actions">
             <button type="submit" id="btn-guardar-venta" class="btn-entrar">💾 Guardar registro</button>
+            <button type="button" id="btn-cancelar-edicion" class="btn-cancel-edit" style="display: none;" onclick="cancelarEdicionVenta()">Cancelar edición</button>
           </div>
         </form>
 
@@ -1071,6 +1132,7 @@
     let secretoActual = "";
     let ventasData = [];
     let filtroEstadoVenta = "Todos";
+    let ventaEditandoId = null;
 
     const formatoMXN = new Intl.NumberFormat("es-MX", {
       style: "currency",
@@ -1589,6 +1651,9 @@
 
       for (const v of filtrados) {
         const tr = document.createElement("tr");
+        if (ventaEditandoId !== null && v.id === ventaEditandoId) {
+          tr.className = "row-editing";
+        }
 
         // Fecha
         const tdFecha = crearCelda("Fecha");
@@ -1667,6 +1732,13 @@
           btnEstado.addEventListener("click", () => cambiarEstadoVenta(v, "Pagado", btnEstado));
         }
 
+        const btnEditar = document.createElement("button");
+        btnEditar.type = "button";
+        btnEditar.className = "btn-row-action btn-editar-venta";
+        btnEditar.textContent = "✏️ Editar";
+        btnEditar.title = "Editar este registro";
+        btnEditar.addEventListener("click", () => iniciarEdicionVenta(v));
+
         const btnEliminar = document.createElement("button");
         btnEliminar.type = "button";
         btnEliminar.className = "btn-row-action btn-eliminar-venta";
@@ -1674,6 +1746,7 @@
         btnEliminar.title = "Eliminar registro";
         btnEliminar.addEventListener("click", () => eliminarVenta(v, btnEliminar));
 
+        actionsWrap.appendChild(btnEditar);
         actionsWrap.appendChild(btnEstado);
         actionsWrap.appendChild(btnEliminar);
         tdAcciones.appendChild(actionsWrap);
@@ -1681,6 +1754,90 @@
 
         tbody.appendChild(tr);
       }
+    }
+
+    function ordenarVentasLocal() {
+      ventasData.sort((a, b) => {
+        const cmpFecha = String(b.fecha || "").localeCompare(String(a.fecha || ""));
+        if (cmpFecha !== 0) return cmpFecha;
+        return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+      });
+    }
+
+    function asegurarOpcionServicio(valor) {
+      const select = document.getElementById("venta-servicio");
+      if (!select || !valor) return;
+      const existe = Array.from(select.options).some(opt => opt.value === valor);
+      if (!existe) {
+        const opt = document.createElement("option");
+        opt.value = valor;
+        opt.textContent = valor;
+        opt.setAttribute("data-custom", "true");
+        select.appendChild(opt);
+      }
+      select.value = valor;
+    }
+
+    function limpiarOpcionesServicioCustom() {
+      const select = document.getElementById("venta-servicio");
+      if (!select) return;
+      Array.from(select.querySelectorAll('option[data-custom="true"]')).forEach(opt => opt.remove());
+    }
+
+    function iniciarEdicionVenta(registro) {
+      if (!registro) return;
+      limpiarFeedback("feedback-venta-form");
+      limpiarFeedback("feedback-ventas-lista");
+
+      ventaEditandoId = registro.id;
+
+      document.getElementById("venta-fecha").value = registro.fecha ? String(registro.fecha).slice(0, 10) : obtenerFechaHoyLocal();
+      document.getElementById("venta-cliente").value = registro.cliente || "";
+      asegurarOpcionServicio(registro.servicio || "Instalación Minisplit");
+      document.getElementById("venta-equipo").value = registro.equipo || "";
+      document.getElementById("venta-monto").value = (registro.monto !== null && registro.monto !== undefined) ? String(registro.monto) : "";
+      document.getElementById("venta-estado").value = (registro.estado === "Pagado" || registro.estado === "Pendiente") ? registro.estado : "Pendiente";
+      document.getElementById("venta-notas").value = registro.notas || "";
+
+      const card = document.getElementById("card-form-venta");
+      card.classList.add("card-editing");
+      document.getElementById("titulo-form-venta").textContent = "✏️ Editando registro #" + registro.id;
+      document.getElementById("subtitulo-form-venta").textContent = "Modifica los datos necesarios y presiona Actualizar registro.";
+      document.getElementById("texto-modo-edicion").textContent =
+        'Editando: "' + (registro.cliente || "Sin nombre") + '" · ' + (registro.servicio || "Servicio");
+      document.getElementById("banner-modo-edicion").classList.add("show");
+      document.getElementById("btn-guardar-venta").textContent = "💾 Actualizar registro";
+      document.getElementById("btn-cancelar-edicion").style.display = "inline-block";
+
+      renderizarVentas();
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("venta-cliente").focus();
+    }
+
+    function cancelarEdicionVenta(conservarFeedback) {
+      ventaEditandoId = null;
+      limpiarOpcionesServicioCustom();
+
+      document.getElementById("venta-fecha").value = obtenerFechaHoyLocal();
+      document.getElementById("venta-cliente").value = "";
+      document.getElementById("venta-servicio").selectedIndex = 0;
+      document.getElementById("venta-equipo").value = "";
+      document.getElementById("venta-monto").value = "";
+      document.getElementById("venta-estado").value = "Pendiente";
+      document.getElementById("venta-notas").value = "";
+
+      document.getElementById("card-form-venta").classList.remove("card-editing");
+      document.getElementById("titulo-form-venta").textContent = "➕ Registrar nuevo servicio o venta";
+      document.getElementById("subtitulo-form-venta").textContent = "Captura rápida en taller o campo. Se guarda directamente en Supabase.";
+      document.getElementById("banner-modo-edicion").classList.remove("show");
+      document.getElementById("btn-guardar-venta").textContent = "💾 Guardar registro";
+      document.getElementById("btn-cancelar-edicion").style.display = "none";
+
+      if (!conservarFeedback) {
+        limpiarFeedback("feedback-venta-form");
+      }
+
+      renderizarVentas();
     }
 
     async function manejarGuardarVenta(e) {
@@ -1695,6 +1852,8 @@
       const estado = document.getElementById("venta-estado").value;
       const notas = document.getElementById("venta-notas").value.trim();
       const btn = document.getElementById("btn-guardar-venta");
+      const editandoId = ventaEditandoId;
+      const esEdicion = editandoId !== null;
 
       const monto = Number(montoRaw);
 
@@ -1712,10 +1871,10 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Guardando...";
+      btn.textContent = esEdicion ? "Actualizando..." : "Guardando...";
 
       try {
-        const nuevoRegistro = {
+        const datosRegistro = {
           fecha,
           cliente,
           servicio: tipoServicio,
@@ -1725,41 +1884,60 @@
           notas: notas || null
         };
 
-        const { data, error } = await sb
-          .from(TABLA_VENTAS)
-          .insert([nuevoRegistro])
-          .select("id, fecha, cliente, servicio, equipo, monto, estado, notas, created_at")
-          .single();
+        if (esEdicion) {
+          const { data, error } = await sb
+            .from(TABLA_VENTAS)
+            .update(datosRegistro)
+            .eq("id", editandoId)
+            .select("id, fecha, cliente, servicio, equipo, monto, estado, notas, created_at")
+            .single();
 
-        if (error) throw error;
+          if (error) throw error;
 
-        if (data) {
-          ventasData.unshift(data);
-          ventasData.sort((a, b) => {
-            const cmpFecha = String(b.fecha || "").localeCompare(String(a.fecha || ""));
-            if (cmpFecha !== 0) return cmpFecha;
-            return String(b.created_at || "").localeCompare(String(a.created_at || ""));
-          });
+          const idx = ventasData.findIndex(v => v.id === editandoId);
+          if (idx !== -1) {
+            ventasData[idx] = data || Object.assign({}, ventasData[idx], datosRegistro);
+          } else if (data) {
+            ventasData.unshift(data);
+          }
+
+          ordenarVentasLocal();
+          actualizarResumenVentas();
+          cancelarEdicionVenta(true);
+          mostrarFeedback("feedback-venta-form", "✅ Registro #" + editandoId + " actualizado correctamente en Supabase.", "success");
         } else {
-          await cargarVentas();
+          const { data, error } = await sb
+            .from(TABLA_VENTAS)
+            .insert([datosRegistro])
+            .select("id, fecha, cliente, servicio, equipo, monto, estado, notas, created_at")
+            .single();
+
+          if (error) throw error;
+
+          if (data) {
+            ventasData.unshift(data);
+            ordenarVentasLocal();
+          } else {
+            await cargarVentas();
+          }
+
+          actualizarResumenVentas();
+          renderizarVentas();
+
+          // Limpiar formulario conservando fecha de hoy
+          document.getElementById("venta-cliente").value = "";
+          document.getElementById("venta-equipo").value = "";
+          document.getElementById("venta-monto").value = "";
+          document.getElementById("venta-notas").value = "";
+          document.getElementById("venta-fecha").value = obtenerFechaHoyLocal();
+
+          mostrarFeedback("feedback-venta-form", "✅ Registro guardado correctamente en Supabase.", "success");
         }
-
-        actualizarResumenVentas();
-        renderizarVentas();
-
-        // Limpiar formulario conservando fecha de hoy
-        document.getElementById("venta-cliente").value = "";
-        document.getElementById("venta-equipo").value = "";
-        document.getElementById("venta-monto").value = "";
-        document.getElementById("venta-notas").value = "";
-        document.getElementById("venta-fecha").value = obtenerFechaHoyLocal();
-
-        mostrarFeedback("feedback-venta-form", "✅ Registro guardado correctamente en Supabase.", "success");
       } catch (err) {
         mostrarFeedback("feedback-venta-form", traducirErrorSupabase(err), "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "💾 Guardar registro";
+        btn.textContent = (ventaEditandoId !== null) ? "💾 Actualizar registro" : "💾 Guardar registro";
       }
     }
 
@@ -1780,6 +1958,10 @@
         const idx = ventasData.findIndex(v => v.id === registro.id);
         if (idx !== -1) {
           ventasData[idx] = data || Object.assign({}, ventasData[idx], { estado: nuevoEstado });
+        }
+
+        if (ventaEditandoId !== null && registro.id === ventaEditandoId) {
+          document.getElementById("venta-estado").value = nuevoEstado;
         }
 
         actualizarResumenVentas();
@@ -1814,8 +1996,12 @@
         if (error) throw error;
 
         ventasData = ventasData.filter(v => v.id !== registro.id);
+        if (ventaEditandoId !== null && registro.id === ventaEditandoId) {
+          cancelarEdicionVenta(false);
+        } else {
+          renderizarVentas();
+        }
         actualizarResumenVentas();
-        renderizarVentas();
         mostrarFeedback("feedback-ventas-lista", "Registro eliminado correctamente.", "info");
       } catch (err) {
         if (btnEl) btnEl.disabled = false;
@@ -1863,6 +2049,7 @@
         secretoActual = "";
         ventasData = [];
         filtroEstadoVenta = "Todos";
+        cancelarEdicionVenta(false);
         const chipsFiltro = document.querySelectorAll("#filtros-estado-ventas .chip");
         chipsFiltro.forEach((chip, i) => chip.classList.toggle("active", i === 0));
         actualizarResumenVentas();
@@ -1871,10 +2058,6 @@
         document.getElementById("ventas-estado-vacio").style.display = "none";
         document.getElementById("ventas-contador").textContent = "0";
         document.getElementById("buscador-ventas").value = "";
-        document.getElementById("venta-cliente").value = "";
-        document.getElementById("venta-equipo").value = "";
-        document.getElementById("venta-monto").value = "";
-        document.getElementById("venta-notas").value = "";
         document.getElementById("login-password").value = "";
         document.getElementById("enroll-code").value = "";
         document.getElementById("verify-code").value = "";
