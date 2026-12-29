@@ -1,4 +1,4 @@
-const CACHE_NAME = "guia-minisplit-v5";
+const CACHE_NAME = "guia-minisplit-v6";
 const ARCHIVOS = [
   "./",
   "./index.html",

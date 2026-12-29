@@ -361,6 +361,419 @@
       text-align: center;
       padding: 10px 16px 28px;
     }
+
+    /* Ancho ampliado en escritorio para el panel de ventas */
+    .admin-shell .header-top,
+    .admin-shell .container {
+      max-width: 960px;
+    }
+
+    /* Barra compacta de sesión */
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .session-bar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .session-bar-user {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .session-bar-user strong {
+      color: var(--primary);
+    }
+
+    .session-bar .session-meta {
+      margin-top: 0;
+    }
+
+    .btn-check-session {
+      background-color: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-check-session:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Tarjetas de resumen KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-card.kpi-success {
+      border-top-color: var(--success);
+    }
+
+    .kpi-card.kpi-warning {
+      border-top-color: var(--warning);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .kpi-card.kpi-success .kpi-value {
+      color: #4ade80;
+    }
+
+    .kpi-card.kpi-warning .kpi-value {
+      color: #fcd34d;
+    }
+
+    .kpi-card.kpi-primary .kpi-value {
+      color: var(--primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Formulario rápido de ventas */
+    .ventas-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .ventas-form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ventas-field-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .ventas-form-grid label {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .ventas-form-grid textarea.input-box {
+      resize: vertical;
+      min-height: 68px;
+      font-size: 0.92rem;
+    }
+
+    .ventas-form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ventas-form-actions .btn-entrar {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+    }
+
+    /* Encabezado y controles del historial */
+    .ventas-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ventas-count-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .ventas-empty {
+      background-color: var(--bg-input);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 12px;
+    }
+
+    /* Tabla responsiva (tarjetas en móvil, tabla en escritorio) */
+    .ventas-table-wrap {
+      margin-top: 12px;
+    }
+
+    .ventas-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .ventas-table thead {
+      display: none;
+    }
+
+    .ventas-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ventas-table tr {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .ventas-table td {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .ventas-table td::before {
+      content: attr(data-label);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .ventas-table td.cell-actions {
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ventas-table td.cell-actions::before {
+      display: none;
+    }
+
+    .cell-main {
+      text-align: right;
+    }
+
+    .cell-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .cell-monto {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .badge-estado {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-estado.pagado {
+      background-color: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .badge-estado.pendiente {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-row-action {
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .btn-row-action:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-marcar-pagado {
+      background-color: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-marcar-pagado:hover:not(:disabled) {
+      background-color: rgba(34, 197, 94, 0.28);
+    }
+
+    .btn-marcar-pendiente {
+      background-color: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-marcar-pendiente:hover:not(:disabled) {
+      background-color: rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-eliminar-venta {
+      background-color: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-eliminar-venta:hover:not(:disabled) {
+      background-color: rgba(239, 68, 68, 0.25);
+    }
+
+    @media (min-width: 780px) {
+      .ventas-table-wrap {
+        overflow-x: auto;
+      }
+
+      .ventas-table thead {
+        display: table-header-group;
+      }
+
+      .ventas-table tbody {
+        display: table-row-group;
+      }
+
+      .ventas-table tr {
+        display: table-row;
+        background-color: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .ventas-table tbody tr:hover {
+        background-color: rgba(56, 189, 248, 0.05);
+      }
+
+      .ventas-table th {
+        text-align: left;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 10px 8px;
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .ventas-table td {
+        display: table-cell;
+        padding: 12px 8px;
+        vertical-align: top;
+      }
+
+      .ventas-table td::before {
+        display: none;
+      }
+
+      .cell-main {
+        text-align: left;
+      }
+
+      .ventas-table td.cell-actions {
+        border-top: none;
+        margin-top: 0;
+        padding-top: 10px;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .row-actions-wrap {
+        display: inline-flex;
+        gap: 6px;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+      }
+    }
   </style>
 </head>
 <body>
@@ -493,66 +906,149 @@
     </header>
 
     <main class="container" style="flex: 1;">
-      <section class="card">
-        <span class="admin-step-label">Sesión verificada</span>
-        <h2>Panel de Ventas y Administración</h2>
-        <p class="subtitle">Acceso autorizado mediante correo, contraseña y autenticación en dos pasos (TOTP).</p>
-
-        <div class="result-box" style="margin-top: 8px;">
-          <div><strong>Administrador:</strong> <span id="panel-user-email">—</span></div>
-          <div class="session-meta">
-            <span class="status-pill ok">🛡️ 2FA Verificado (AAL2)</span>
-            <span class="status-pill info">⚡ Supabase Conectado</span>
+      <!-- BARRA COMPACTA DE SESIÓN VERIFICADA -->
+      <section class="card" style="padding: 12px 16px;">
+        <div class="session-bar">
+          <div class="session-bar-info">
+            <div class="session-bar-user">
+              Administrador: <strong id="panel-user-email">—</strong>
+            </div>
+            <div class="session-meta">
+              <span class="status-pill ok">🛡️ 2FA Verificado (AAL2)</span>
+              <span class="status-pill info" id="panel-factor-info">TOTP Activo</span>
+            </div>
           </div>
+          <button type="button" class="btn-check-session" onclick="verificarYMostrarEstado()">🔄 Verificar sesión</button>
         </div>
+        <div id="feedback-panel" class="admin-feedback" role="status" style="margin-top: 10px;"></div>
       </section>
 
-      <section class="admin-grid">
-        <article class="module-card">
-          <div class="module-card-top">
-            <h3>💰 Resumen de Ventas</h3>
-            <span class="module-tag">Por conectar</span>
-          </div>
-          <div class="module-value">—</div>
-          <p>Listo para mostrar ingresos, pedidos recientes y métodos de pago desde tus tablas de Supabase.</p>
+      <!-- ENCABEZADO DEL MÓDULO -->
+      <div style="margin-bottom: 12px;">
+        <span class="admin-step-label">Gestión comercial · Tabla ventas</span>
+        <h2 style="font-size: 1.25rem; color: var(--text-main);">Control de Ventas y Servicios</h2>
+      </div>
+
+      <!-- 1. TARJETAS DE RESUMEN (KPIs) -->
+      <section class="kpi-grid" aria-label="Resumen de ventas y servicios">
+        <article class="kpi-card kpi-success">
+          <span class="kpi-label">💰 Vendido del mes actual</span>
+          <div class="kpi-value" id="kpi-mes">$0.00</div>
+          <span class="kpi-sub" id="kpi-mes-detalle">Pagados este mes (MXN)</span>
         </article>
 
-        <article class="module-card">
-          <div class="module-card-top">
-            <h3>👥 Clientes y Accesos</h3>
-            <span class="module-tag">Por conectar</span>
-          </div>
-          <div class="module-value">—</div>
-          <p>Gestión de usuarios registrados, licencias activas y renovación de suscripciones.</p>
+        <article class="kpi-card kpi-warning">
+          <span class="kpi-label">⏳ Pendiente por cobrar</span>
+          <div class="kpi-value" id="kpi-pendiente">$0.00</div>
+          <span class="kpi-sub" id="kpi-pendiente-detalle">0 registros pendientes</span>
         </article>
 
-        <article class="module-card">
-          <div class="module-card-top">
-            <h3>🖼️ Tarjetas y Contenido</h3>
-            <span class="module-tag">Por conectar</span>
-          </div>
-          <div class="module-value">D-01 – D-10</div>
-          <p>Control de tarjetas de diagnóstico, enlaces de videos técnicos y actualizaciones de la guía.</p>
-        </article>
-
-        <article class="module-card">
-          <div class="module-card-top">
-            <h3>🔒 Seguridad de Cuenta</h3>
-            <span class="module-tag">Activo</span>
-          </div>
-          <p style="margin-top: 4px;">Factor TOTP: <strong id="panel-factor-info" style="color: var(--success);">Verificado</strong></p>
-          <p>Todas las consultas protegidas en Supabase deben exigir <code>auth.jwt()-&gt;&gt;'aal' = 'aal2'</code> en tus políticas RLS.</p>
+        <article class="kpi-card kpi-primary">
+          <span class="kpi-label">📋 Total de servicios</span>
+          <div class="kpi-value" id="kpi-total">0</div>
+          <span class="kpi-sub" id="kpi-total-detalle">0 pagados · 0 pendientes</span>
         </article>
       </section>
 
+      <!-- 2. FORMULARIO RÁPIDO PARA NUEVO SERVICIO / VENTA -->
       <section class="card">
-        <h2>Acciones rápidas</h2>
-        <p class="subtitle">Control básico de sesión administrativa.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <button type="button" class="btn-secondary" style="flex: 1; min-width: 180px; margin-top: 0;" onclick="verificarYMostrarEstado()">🔄 Verificar estado de sesión</button>
-          <button type="button" class="btn-logout" style="flex: 1; min-width: 180px; padding: 10px;" onclick="cerrarSesion()">🚪 Cerrar sesión segura</button>
+        <h2>➕ Registrar nuevo servicio o venta</h2>
+        <p class="subtitle">Captura rápida en taller o campo. Se guarda directamente en Supabase.</p>
+
+        <form id="form-venta" novalidate>
+          <div class="ventas-form-grid">
+            <div>
+              <label for="venta-fecha">Fecha *</label>
+              <input type="date" id="venta-fecha" class="input-box" required>
+            </div>
+
+            <div>
+              <label for="venta-cliente">Cliente (nombre o teléfono) *</label>
+              <input type="text" id="venta-cliente" class="input-box" placeholder="Ej. Carlos Pérez / 55 1234 5678" maxlength="120" required>
+            </div>
+
+            <div>
+              <label for="venta-servicio">Tipo de servicio *</label>
+              <select id="venta-servicio" class="input-box" required>
+                <option value="Instalación Minisplit">Instalación Minisplit</option>
+                <option value="Mantenimiento Preventivo">Mantenimiento Preventivo</option>
+                <option value="Reparación / Carga de Gas">Reparación / Carga de Gas</option>
+                <option value="Revisión / Diagnóstico">Revisión / Diagnóstico</option>
+                <option value="Venta de Equipo">Venta de Equipo</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="venta-equipo">Equipo / Capacidad</label>
+              <input type="text" id="venta-equipo" class="input-box" placeholder="Ej. Mirage 1 Ton Inverter" maxlength="120">
+            </div>
+
+            <div>
+              <label for="venta-monto">Monto ($ MXN) *</label>
+              <input type="number" id="venta-monto" class="input-box" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
+            </div>
+
+            <div>
+              <label for="venta-estado">Estado *</label>
+              <select id="venta-estado" class="input-box" required>
+                <option value="Pagado">Pagado</option>
+                <option value="Pendiente" selected>Pendiente</option>
+              </select>
+            </div>
+
+            <div class="ventas-field-full">
+              <label for="venta-notas">Notas (opcional)</label>
+              <textarea id="venta-notas" class="input-box" rows="2" placeholder="Detalles, garantía, colonia o método de pago..." maxlength="500"></textarea>
+            </div>
+          </div>
+
+          <div class="ventas-form-actions">
+            <button type="submit" id="btn-guardar-venta" class="btn-entrar">💾 Guardar registro</button>
+          </div>
+        </form>
+
+        <div id="feedback-venta-form" class="admin-feedback" role="status"></div>
+      </section>
+
+      <!-- 3. HISTORIAL DE VENTAS Y SERVICIOS -->
+      <section class="card">
+        <div class="ventas-toolbar">
+          <div>
+            <h2>Historial de registros <span class="ventas-count-badge" id="ventas-contador">0</span></h2>
+            <p class="subtitle" style="margin-bottom: 0;">Filtra, marca pagos recibidos o elimina registros con confirmación.</p>
+          </div>
+          <button type="button" class="btn-reset" id="btn-recargar-ventas" onclick="cargarVentas()">🔄 Actualizar</button>
         </div>
-        <div id="feedback-panel" class="admin-feedback" role="status"></div>
+
+        <input type="text" id="buscador-ventas" class="input-box" placeholder="🔍 Buscar por cliente, servicio, equipo o notas..." oninput="renderizarVentas()">
+
+        <div class="filter-chips" id="filtros-estado-ventas">
+          <button type="button" class="chip active" onclick="cambiarFiltroEstadoVenta('Todos', this)">Todos</button>
+          <button type="button" class="chip" onclick="cambiarFiltroEstadoVenta('Pendiente', this)">⏳ Pendientes</button>
+          <button type="button" class="chip" onclick="cambiarFiltroEstadoVenta('Pagado', this)">✅ Pagados</button>
+        </div>
+
+        <div id="feedback-ventas-lista" class="admin-feedback" role="alert"></div>
+
+        <div id="ventas-estado-vacio" class="ventas-empty" style="display: none;">
+          Aún no hay registros de ventas o servicios.
+        </div>
+
+        <div id="ventas-tabla-contenedor" class="ventas-table-wrap" style="display: none;">
+          <table class="ventas-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Servicio / Equipo</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th style="text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ventas-tbody"></tbody>
+          </table>
+        </div>
       </section>
     </main>
 
@@ -567,13 +1063,46 @@
     const SUPABASE_URL = "https://vmmfciygyxbbehreqiqy.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_InBWfWm43hfxM9fIl-Kx3g_UwWJWE3o";
     const TOTP_FRIENDLY_NAME = "Guía Minisplit Admin";
+    const TABLA_VENTAS = "ventas";
 
     let sb = null;
     let factorEnrollId = null;
     let factorActivoId = null;
     let secretoActual = "";
+    let ventasData = [];
+    let filtroEstadoVenta = "Todos";
+
+    const formatoMXN = new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
 
     const VISTAS = ["vista-cargando", "vista-login", "vista-mfa-enroll", "vista-mfa-verify", "vista-panel"];
+
+    function obtenerFechaHoyLocal() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dia = String(hoy.getDate()).padStart(2, "0");
+      return anio + "-" + mes + "-" + dia;
+    }
+
+    function obtenerNombreMesActual() {
+      const nombre = new Intl.DateTimeFormat("es-MX", {
+        month: "long",
+        year: "numeric"
+      }).format(new Date());
+      return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+    }
+
+    function formatearFechaCorta(fechaStr) {
+      if (!fechaStr) return "—";
+      const partes = String(fechaStr).slice(0, 10).split("-");
+      if (partes.length !== 3) return String(fechaStr);
+      return partes[2] + "/" + partes[1] + "/" + partes[0];
+    }
 
     function mostrarVista(id) {
       VISTAS.forEach(v => {
@@ -605,6 +1134,7 @@
 
     function traducirErrorSupabase(error) {
       if (!error) return "Ocurrió un error inesperado.";
+      const code = String(error.code || "");
       const msg = String(error.message || error);
       const lower = msg.toLowerCase();
       if (lower.includes("invalid login credentials")) return "Correo o contraseña incorrectos.";
@@ -613,6 +1143,15 @@
       if (lower.includes("rate limit") || lower.includes("too many requests")) return "Demasiados intentos seguidos. Espera un momento e intenta de nuevo.";
       if (lower.includes("failed to fetch") || lower.includes("networkerror")) return "No hay conexión con el servidor. Revisa tu conexión a internet.";
       if (lower.includes("mfa") && lower.includes("disabled")) return "La autenticación MFA (TOTP) está deshabilitada en tu proyecto de Supabase.";
+      if (code === "42P01" || code === "PGRST205" || lower.includes("could not find the table")) {
+        return 'No se encontró la tabla "ventas" en Supabase. Créala en el SQL Editor antes de registrar movimientos.';
+      }
+      if (code === "42703" || code === "PGRST204") {
+        return 'Alguna columna de la tabla "ventas" no coincide con el formulario (se esperan: fecha, cliente, servicio, equipo, monto, estado, notas).';
+      }
+      if (code === "42501" || lower.includes("row-level security")) {
+        return 'Acceso denegado por las políticas RLS de Supabase. Verifica que la política permita operaciones en "ventas" para tu sesión AAL2.';
+      }
       return msg;
     }
 
@@ -626,6 +1165,11 @@
     }
 
     async function inicializarApp() {
+      const inputFecha = document.getElementById("venta-fecha");
+      if (inputFecha && !inputFecha.value) {
+        inputFecha.value = obtenerFechaHoyLocal();
+      }
+
       if (!window.supabase || typeof window.supabase.createClient !== "function") {
         mostrarVista("vista-login");
         mostrarFeedback("feedback-login", "No se pudo cargar la librería de Supabase. Verifica tu conexión a internet y recarga la página.", "error");
@@ -646,6 +1190,7 @@
       document.getElementById("form-login").addEventListener("submit", manejarLogin);
       document.getElementById("form-mfa-enroll").addEventListener("submit", manejarConfirmarEnroll);
       document.getElementById("form-mfa-verify").addEventListener("submit", manejarVerificarMFA);
+      document.getElementById("form-venta").addEventListener("submit", manejarGuardarVenta);
 
       await evaluarEstadoSesion();
     }
@@ -890,21 +1435,392 @@
       const emailEl = document.getElementById("panel-user-email");
       emailEl.textContent = (user && user.email) ? user.email : "Administrador";
 
+      const inputFecha = document.getElementById("venta-fecha");
+      if (inputFecha && !inputFecha.value) {
+        inputFecha.value = obtenerFechaHoyLocal();
+      }
+
       try {
         const { data: factorsData } = await sb.auth.mfa.listFactors();
         const verificados = (factorsData && factorsData.totp ? factorsData.totp : [])
           .filter(f => f.status === "verified");
         const factorInfo = document.getElementById("panel-factor-info");
         if (verificados.length > 0) {
-          factorInfo.textContent = "Verificado (" + (verificados[0].friendly_name || "TOTP") + ")";
+          factorInfo.textContent = "TOTP Verificado (" + (verificados[0].friendly_name || "TOTP") + ")";
         } else {
-          factorInfo.textContent = "Verificado";
+          factorInfo.textContent = "TOTP Activo";
         }
       } catch (_) {
         // Mantener texto por defecto si falla la consulta informativa
       }
 
       mostrarVista("vista-panel");
+      await cargarVentas();
+    }
+
+    async function cargarVentas() {
+      const btnRecargar = document.getElementById("btn-recargar-ventas");
+      const vacioEl = document.getElementById("ventas-estado-vacio");
+      limpiarFeedback("feedback-ventas-lista");
+
+      if (btnRecargar) {
+        btnRecargar.disabled = true;
+        btnRecargar.textContent = "Cargando...";
+      }
+
+      try {
+        const { data, error } = await sb
+          .from(TABLA_VENTAS)
+          .select("id, fecha, cliente, servicio, equipo, monto, estado, notas, created_at")
+          .order("fecha", { ascending: false })
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        ventasData = Array.isArray(data) ? data : [];
+        actualizarResumenVentas();
+        renderizarVentas();
+      } catch (err) {
+        ventasData = [];
+        actualizarResumenVentas();
+        renderizarVentas();
+        if (vacioEl) {
+          vacioEl.textContent = "No se pudieron cargar los registros.";
+          vacioEl.style.display = "block";
+        }
+        mostrarFeedback("feedback-ventas-lista", traducirErrorSupabase(err), "error");
+      } finally {
+        if (btnRecargar) {
+          btnRecargar.disabled = false;
+          btnRecargar.textContent = "🔄 Actualizar";
+        }
+      }
+    }
+
+    function actualizarResumenVentas() {
+      const mesActualPrefijo = obtenerFechaHoyLocal().slice(0, 7); // YYYY-MM
+      let totalMesPagado = 0;
+      let cantidadMesPagado = 0;
+      let totalPendiente = 0;
+      let cantidadPendiente = 0;
+      let cantidadPagadoTotal = 0;
+
+      for (const v of ventasData) {
+        const monto = Number(v.monto) || 0;
+        const estado = String(v.estado || "");
+        const fechaPrefijo = String(v.fecha || "").slice(0, 7);
+
+        if (estado === "Pagado") {
+          cantidadPagadoTotal++;
+          if (fechaPrefijo === mesActualPrefijo) {
+            totalMesPagado += monto;
+            cantidadMesPagado++;
+          }
+        } else if (estado === "Pendiente") {
+          totalPendiente += monto;
+          cantidadPendiente++;
+        }
+      }
+
+      document.getElementById("kpi-mes").textContent = formatoMXN.format(totalMesPagado);
+      document.getElementById("kpi-mes-detalle").textContent =
+        obtenerNombreMesActual() + " · " + cantidadMesPagado + (cantidadMesPagado === 1 ? " pagado" : " pagados");
+
+      document.getElementById("kpi-pendiente").textContent = formatoMXN.format(totalPendiente);
+      document.getElementById("kpi-pendiente-detalle").textContent =
+        cantidadPendiente + (cantidadPendiente === 1 ? " registro pendiente" : " registros pendientes");
+
+      document.getElementById("kpi-total").textContent = String(ventasData.length);
+      document.getElementById("kpi-total-detalle").textContent =
+        cantidadPagadoTotal + " pagados · " + cantidadPendiente + " pendientes";
+    }
+
+    function cambiarFiltroEstadoVenta(estado, btnEl) {
+      filtroEstadoVenta = estado;
+      const botones = document.querySelectorAll("#filtros-estado-ventas .chip");
+      botones.forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderizarVentas();
+    }
+
+    function crearCelda(label, claseExtra) {
+      const td = document.createElement("td");
+      td.setAttribute("data-label", label);
+      if (claseExtra) td.className = claseExtra;
+      return td;
+    }
+
+    function renderizarVentas() {
+      const tbody = document.getElementById("ventas-tbody");
+      const wrap = document.getElementById("ventas-tabla-contenedor");
+      const vacioEl = document.getElementById("ventas-estado-vacio");
+      const contadorEl = document.getElementById("ventas-contador");
+      const termino = (document.getElementById("buscador-ventas").value || "").trim().toLowerCase();
+
+      const filtrados = ventasData.filter(v => {
+        if (filtroEstadoVenta !== "Todos" && v.estado !== filtroEstadoVenta) {
+          return false;
+        }
+        if (!termino) return true;
+        const texto = [
+          v.cliente || "",
+          v.servicio || "",
+          v.equipo || "",
+          v.notas || "",
+          v.fecha || ""
+        ].join(" ").toLowerCase();
+        return texto.includes(termino);
+      });
+
+      if (contadorEl) contadorEl.textContent = String(filtrados.length);
+      tbody.textContent = "";
+
+      if (filtrados.length === 0) {
+        wrap.style.display = "none";
+        vacioEl.textContent = ventasData.length === 0
+          ? "Aún no hay registros de ventas o servicios. Agrega el primero arriba."
+          : "No se encontraron registros con ese filtro o búsqueda.";
+        vacioEl.style.display = "block";
+        return;
+      }
+
+      vacioEl.style.display = "none";
+      wrap.style.display = "block";
+
+      for (const v of filtrados) {
+        const tr = document.createElement("tr");
+
+        // Fecha
+        const tdFecha = crearCelda("Fecha");
+        const fechaSpan = document.createElement("span");
+        fechaSpan.className = "cell-main";
+        fechaSpan.style.whiteSpace = "nowrap";
+        fechaSpan.textContent = formatearFechaCorta(v.fecha);
+        tdFecha.appendChild(fechaSpan);
+        tr.appendChild(tdFecha);
+
+        // Cliente (+ notas opcionales)
+        const tdCliente = crearCelda("Cliente");
+        const clienteWrap = document.createElement("div");
+        clienteWrap.className = "cell-main";
+        const clienteStrong = document.createElement("strong");
+        clienteStrong.textContent = v.cliente || "Sin nombre";
+        clienteWrap.appendChild(clienteStrong);
+        if (v.notas) {
+          const notasSpan = document.createElement("span");
+          notasSpan.className = "cell-sub";
+          notasSpan.textContent = v.notas;
+          clienteWrap.appendChild(notasSpan);
+        }
+        tdCliente.appendChild(clienteWrap);
+        tr.appendChild(tdCliente);
+
+        // Servicio / Equipo
+        const tdServicio = crearCelda("Servicio");
+        const servWrap = document.createElement("div");
+        servWrap.className = "cell-main";
+        const servTitle = document.createElement("span");
+        servTitle.textContent = v.servicio || "—";
+        servWrap.appendChild(servTitle);
+        if (v.equipo) {
+          const equipoSpan = document.createElement("span");
+          equipoSpan.className = "cell-sub";
+          equipoSpan.textContent = v.equipo;
+          servWrap.appendChild(equipoSpan);
+        }
+        tdServicio.appendChild(servWrap);
+        tr.appendChild(tdServicio);
+
+        // Monto
+        const tdMonto = crearCelda("Monto");
+        const montoSpan = document.createElement("span");
+        montoSpan.className = "cell-main cell-monto";
+        montoSpan.textContent = formatoMXN.format(Number(v.monto) || 0);
+        tdMonto.appendChild(montoSpan);
+        tr.appendChild(tdMonto);
+
+        // Estado
+        const tdEstado = crearCelda("Estado");
+        const badge = document.createElement("span");
+        const esPagado = v.estado === "Pagado";
+        badge.className = "badge-estado " + (esPagado ? "pagado" : "pendiente");
+        badge.textContent = esPagado ? "✓ Pagado" : "⏳ Pendiente";
+        tdEstado.appendChild(badge);
+        tr.appendChild(tdEstado);
+
+        // Acciones
+        const tdAcciones = crearCelda("Acciones", "cell-actions");
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "row-actions-wrap";
+
+        const btnEstado = document.createElement("button");
+        btnEstado.type = "button";
+        if (esPagado) {
+          btnEstado.className = "btn-row-action btn-marcar-pendiente";
+          btnEstado.textContent = "↺ Pendiente";
+          btnEstado.title = "Cambiar a Pendiente";
+          btnEstado.addEventListener("click", () => cambiarEstadoVenta(v, "Pendiente", btnEstado));
+        } else {
+          btnEstado.className = "btn-row-action btn-marcar-pagado";
+          btnEstado.textContent = "✓ Marcar Pagado";
+          btnEstado.title = "Cambiar de Pendiente a Pagado";
+          btnEstado.addEventListener("click", () => cambiarEstadoVenta(v, "Pagado", btnEstado));
+        }
+
+        const btnEliminar = document.createElement("button");
+        btnEliminar.type = "button";
+        btnEliminar.className = "btn-row-action btn-eliminar-venta";
+        btnEliminar.textContent = "🗑️ Eliminar";
+        btnEliminar.title = "Eliminar registro";
+        btnEliminar.addEventListener("click", () => eliminarVenta(v, btnEliminar));
+
+        actionsWrap.appendChild(btnEstado);
+        actionsWrap.appendChild(btnEliminar);
+        tdAcciones.appendChild(actionsWrap);
+        tr.appendChild(tdAcciones);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function manejarGuardarVenta(e) {
+      e.preventDefault();
+      limpiarFeedback("feedback-venta-form");
+
+      const fecha = document.getElementById("venta-fecha").value;
+      const cliente = document.getElementById("venta-cliente").value.trim();
+      const tipoServicio = document.getElementById("venta-servicio").value;
+      const equipo = document.getElementById("venta-equipo").value.trim();
+      const montoRaw = document.getElementById("venta-monto").value;
+      const estado = document.getElementById("venta-estado").value;
+      const notas = document.getElementById("venta-notas").value.trim();
+      const btn = document.getElementById("btn-guardar-venta");
+
+      const monto = Number(montoRaw);
+
+      if (!fecha) {
+        mostrarFeedback("feedback-venta-form", "Selecciona la fecha del servicio o venta.", "error");
+        return;
+      }
+      if (!cliente) {
+        mostrarFeedback("feedback-venta-form", "Ingresa el nombre o teléfono del cliente.", "error");
+        return;
+      }
+      if (montoRaw === "" || Number.isNaN(monto) || monto < 0) {
+        mostrarFeedback("feedback-venta-form", "Ingresa un monto válido en MXN (0 o mayor).", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      try {
+        const nuevoRegistro = {
+          fecha,
+          cliente,
+          servicio: tipoServicio,
+          equipo: equipo || null,
+          monto: Math.round(monto * 100) / 100,
+          estado,
+          notas: notas || null
+        };
+
+        const { data, error } = await sb
+          .from(TABLA_VENTAS)
+          .insert([nuevoRegistro])
+          .select("id, fecha, cliente, servicio, equipo, monto, estado, notas, created_at")
+          .single();
+
+        if (error) throw error;
+
+        if (data) {
+          ventasData.unshift(data);
+          ventasData.sort((a, b) => {
+            const cmpFecha = String(b.fecha || "").localeCompare(String(a.fecha || ""));
+            if (cmpFecha !== 0) return cmpFecha;
+            return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+          });
+        } else {
+          await cargarVentas();
+        }
+
+        actualizarResumenVentas();
+        renderizarVentas();
+
+        // Limpiar formulario conservando fecha de hoy
+        document.getElementById("venta-cliente").value = "";
+        document.getElementById("venta-equipo").value = "";
+        document.getElementById("venta-monto").value = "";
+        document.getElementById("venta-notas").value = "";
+        document.getElementById("venta-fecha").value = obtenerFechaHoyLocal();
+
+        mostrarFeedback("feedback-venta-form", "✅ Registro guardado correctamente en Supabase.", "success");
+      } catch (err) {
+        mostrarFeedback("feedback-venta-form", traducirErrorSupabase(err), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Guardar registro";
+      }
+    }
+
+    async function cambiarEstadoVenta(registro, nuevoEstado, btnEl) {
+      limpiarFeedback("feedback-ventas-lista");
+      if (btnEl) btnEl.disabled = true;
+
+      try {
+        const { data, error } = await sb
+          .from(TABLA_VENTAS)
+          .update({ estado: nuevoEstado })
+          .eq("id", registro.id)
+          .select("id, fecha, cliente, servicio, equipo, monto, estado, notas, created_at")
+          .single();
+
+        if (error) throw error;
+
+        const idx = ventasData.findIndex(v => v.id === registro.id);
+        if (idx !== -1) {
+          ventasData[idx] = data || Object.assign({}, ventasData[idx], { estado: nuevoEstado });
+        }
+
+        actualizarResumenVentas();
+        renderizarVentas();
+        mostrarFeedback(
+          "feedback-ventas-lista",
+          'Estado de "' + (registro.cliente || "registro") + '" actualizado a ' + nuevoEstado + ".",
+          "success"
+        );
+      } catch (err) {
+        if (btnEl) btnEl.disabled = false;
+        mostrarFeedback("feedback-ventas-lista", traducirErrorSupabase(err), "error");
+      }
+    }
+
+    async function eliminarVenta(registro, btnEl) {
+      const montoTexto = formatoMXN.format(Number(registro.monto) || 0);
+      const confirmado = confirm(
+        '¿Eliminar el registro de "' + (registro.cliente || "Sin nombre") + '" (' + (registro.servicio || "Servicio") + ' · ' + montoTexto + ')?\n\nEsta acción no se puede deshacer.'
+      );
+      if (!confirmado) return;
+
+      limpiarFeedback("feedback-ventas-lista");
+      if (btnEl) btnEl.disabled = true;
+
+      try {
+        const { error } = await sb
+          .from(TABLA_VENTAS)
+          .delete()
+          .eq("id", registro.id);
+
+        if (error) throw error;
+
+        ventasData = ventasData.filter(v => v.id !== registro.id);
+        actualizarResumenVentas();
+        renderizarVentas();
+        mostrarFeedback("feedback-ventas-lista", "Registro eliminado correctamente.", "info");
+      } catch (err) {
+        if (btnEl) btnEl.disabled = false;
+        mostrarFeedback("feedback-ventas-lista", traducirErrorSupabase(err), "error");
+      }
     }
 
     async function verificarYMostrarEstado() {
@@ -945,6 +1861,20 @@
         factorEnrollId = null;
         factorActivoId = null;
         secretoActual = "";
+        ventasData = [];
+        filtroEstadoVenta = "Todos";
+        const chipsFiltro = document.querySelectorAll("#filtros-estado-ventas .chip");
+        chipsFiltro.forEach((chip, i) => chip.classList.toggle("active", i === 0));
+        actualizarResumenVentas();
+        document.getElementById("ventas-tbody").textContent = "";
+        document.getElementById("ventas-tabla-contenedor").style.display = "none";
+        document.getElementById("ventas-estado-vacio").style.display = "none";
+        document.getElementById("ventas-contador").textContent = "0";
+        document.getElementById("buscador-ventas").value = "";
+        document.getElementById("venta-cliente").value = "";
+        document.getElementById("venta-equipo").value = "";
+        document.getElementById("venta-monto").value = "";
+        document.getElementById("venta-notas").value = "";
         document.getElementById("login-password").value = "";
         document.getElementById("enroll-code").value = "";
         document.getElementById("verify-code").value = "";
@@ -952,6 +1882,8 @@
         limpiarFeedback("feedback-enroll");
         limpiarFeedback("feedback-verify");
         limpiarFeedback("feedback-panel");
+        limpiarFeedback("feedback-venta-form");
+        limpiarFeedback("feedback-ventas-lista");
         mostrarVista("vista-login");
       }
     }
